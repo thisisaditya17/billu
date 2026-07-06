@@ -1,0 +1,207 @@
+import Store from 'electron-store';
+import type { Rectangle } from 'electron';
+import {
+  DEFAULT_PERSISTED_TIMER_STATE,
+  type PersistedTimerState,
+  type TimerPreferences,
+  type TimerSettings
+} from '../shared/timerTypes.js';
+import type { Reminder, ReminderRepeat } from '../shared/reminderTypes.js';
+import {
+  APP_SETTINGS_LIMITS,
+  DEFAULT_APP_SETTINGS,
+  type AppSettings,
+  type IdleFrequency,
+  type ThemePreference
+} from '../shared/settingsTypes.js';
+
+export type StoredWindowBounds = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+type BilluStore = {
+  appSettings?: AppSettings;
+  petWindowBounds?: StoredWindowBounds;
+  timer?: PersistedTimerState;
+  reminders?: Reminder[];
+};
+
+const store = new Store<BilluStore>({
+  name: 'billu-preferences'
+});
+
+export function getPetWindowBounds(): StoredWindowBounds | undefined {
+  const bounds = store.get('petWindowBounds');
+  return isStoredWindowBounds(bounds) ? bounds : undefined;
+}
+
+export function setPetWindowBounds(bounds: Rectangle): void {
+  store.set('petWindowBounds', {
+    x: Math.round(bounds.x),
+    y: Math.round(bounds.y),
+    width: Math.round(bounds.width),
+    height: Math.round(bounds.height)
+  });
+}
+
+export function getAppSettings(): AppSettings {
+  const settings = store.get('appSettings');
+  return isAppSettings(settings) ? settings : DEFAULT_APP_SETTINGS;
+}
+
+export function setAppSettings(settings: AppSettings): AppSettings {
+  if (!isAppSettings(settings)) {
+    throw new Error('Invalid app settings');
+  }
+
+  store.set('appSettings', settings);
+  return settings;
+}
+
+export function getPersistedTimerState(): PersistedTimerState {
+  const persistedTimer = store.get('timer');
+  return isPersistedTimerState(persistedTimer) ? persistedTimer : DEFAULT_PERSISTED_TIMER_STATE;
+}
+
+export function setPersistedTimerState(timer: PersistedTimerState): void {
+  if (!isPersistedTimerState(timer)) {
+    throw new Error('Invalid timer state');
+  }
+
+  store.set('timer', timer);
+}
+
+export function getStoredReminders(): Reminder[] {
+  const reminders = store.get('reminders');
+  return Array.isArray(reminders) ? reminders.filter(isReminder).sort(compareReminders) : [];
+}
+
+export function setStoredReminders(reminders: Reminder[]): void {
+  if (!Array.isArray(reminders) || !reminders.every(isReminder)) {
+    throw new Error('Invalid reminders');
+  }
+
+  store.set('reminders', reminders.sort(compareReminders));
+}
+
+function isStoredWindowBounds(value: unknown): value is StoredWindowBounds {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  const bounds = value as Partial<StoredWindowBounds>;
+  return [bounds.x, bounds.y, bounds.width, bounds.height].every(
+    (part) => typeof part === 'number' && Number.isFinite(part)
+  );
+}
+
+function isPersistedTimerState(value: unknown): value is PersistedTimerState {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  const timer = value as Partial<PersistedTimerState>;
+  return (
+    isTimerSettings(timer.settings) &&
+    isTimerPreferences(timer.preferences) &&
+    typeof timer.completedFocusSessions === 'number' &&
+    Number.isInteger(timer.completedFocusSessions) &&
+    timer.completedFocusSessions >= 0
+  );
+}
+
+function isTimerSettings(value: unknown): value is TimerSettings {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  const settings = value as Partial<TimerSettings>;
+  return (
+    isPositiveDuration(settings.focusDurationSeconds) &&
+    isPositiveDuration(settings.shortBreakDurationSeconds) &&
+    isPositiveDuration(settings.longBreakDurationSeconds) &&
+    typeof settings.longBreakInterval === 'number' &&
+    Number.isInteger(settings.longBreakInterval) &&
+    settings.longBreakInterval > 0 &&
+    settings.longBreakInterval <= 12
+  );
+}
+
+function isTimerPreferences(value: unknown): value is TimerPreferences {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  return typeof (value as Partial<TimerPreferences>).showTimerBubble === 'boolean';
+}
+
+function isPositiveDuration(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 24 * 60 * 60;
+}
+
+function isAppSettings(value: unknown): value is AppSettings {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  const settings = value as Partial<AppSettings>;
+  return (
+    typeof settings.petSize === 'number' &&
+    Number.isInteger(settings.petSize) &&
+    settings.petSize >= APP_SETTINGS_LIMITS.petSize.min &&
+    settings.petSize <= APP_SETTINGS_LIMITS.petSize.max &&
+    typeof settings.animationSpeed === 'number' &&
+    settings.animationSpeed >= APP_SETTINGS_LIMITS.animationSpeed.min &&
+    settings.animationSpeed <= APP_SETTINGS_LIMITS.animationSpeed.max &&
+    isIdleFrequency(settings.idleFrequency) &&
+    typeof settings.soundEnabled === 'boolean' &&
+    typeof settings.alwaysOnTop === 'boolean' &&
+    typeof settings.launchAtLogin === 'boolean' &&
+    typeof settings.notificationsEnabled === 'boolean' &&
+    isThemePreference(settings.theme)
+  );
+}
+
+function isIdleFrequency(value: unknown): value is IdleFrequency {
+  return value === 'off' || value === 'low' || value === 'normal' || value === 'high';
+}
+
+function isThemePreference(value: unknown): value is ThemePreference {
+  return value === 'system' || value === 'light' || value === 'dark';
+}
+
+function isReminder(value: unknown): value is Reminder {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  const reminder = value as Partial<Reminder>;
+  return (
+    isNonEmptyString(reminder.id, 120) &&
+    isNonEmptyString(reminder.title, 80) &&
+    isIsoDate(reminder.triggerAt) &&
+    isReminderRepeat(reminder.repeat) &&
+    isIsoDate(reminder.createdAt) &&
+    isIsoDate(reminder.updatedAt) &&
+    (reminder.completedAt === undefined || isIsoDate(reminder.completedAt))
+  );
+}
+
+function isReminderRepeat(value: unknown): value is ReminderRepeat {
+  return value === 'none' || value === 'daily' || value === 'weekly';
+}
+
+function isNonEmptyString(value: unknown, maxLength: number): value is string {
+  return typeof value === 'string' && value.trim().length > 0 && value.length <= maxLength;
+}
+
+function isIsoDate(value: unknown): value is string {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value));
+}
+
+function compareReminders(a: Reminder, b: Reminder): number {
+  return Date.parse(a.triggerAt) - Date.parse(b.triggerAt);
+}

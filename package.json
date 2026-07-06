@@ -1,0 +1,39 @@
+{
+  "name": "billu",
+  "version": "0.1.0",
+  "description": "A delightful desktop companion for macOS.",
+  "author": "Billu",
+  "private": true,
+  "type": "module",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "dev": "concurrently -k -s first -n renderer,electron \"vite --host 127.0.0.1\" \"npm run dev:electron\"",
+    "dev:electron": "wait-on tcp:5173 && npm run build:main && electron .",
+    "build": "npm run typecheck && npm run build:renderer && npm run build:main",
+    "build:renderer": "vite build",
+    "build:main": "tsc -p tsconfig.main.json",
+    "dist": "npm run build && electron-builder --config electron-builder.yml --mac dmg --x64 --arm64",
+    "typecheck": "tsc -p tsconfig.renderer.json --noEmit && tsc -p tsconfig.main.json --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "electron-store": "^11.0.2",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.3",
+    "concurrently": "^10.0.3",
+    "electron": "^43.0.0",
+    "electron-builder": "^26.15.3",
+    "eslint": "^10.6.0",
+    "globals": "^17.7.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.62.1",
+    "vite": "^8.1.3",
+    "wait-on": "^9.0.10"
+  }
+}

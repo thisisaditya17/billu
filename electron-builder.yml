@@ -1,0 +1,39 @@
+appId: com.billu.desktop
+productName: Billu
+asar: true
+directories:
+  output: release
+files:
+  - dist/main/**/*
+  - dist/preload/**/*
+  - dist/renderer/**/*
+  - dist/shared/**/*
+  - package.json
+extraResources:
+  - from: assets/billu_sprite_pack
+    to: assets/billu_sprite_pack
+    filter:
+      - '**/*'
+  - from: assets/sounds
+    to: assets/sounds
+    filter:
+      - '**/*'
+mac:
+  category: public.app-category.productivity
+  icon: build/icon.icns
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+  artifactName: '${productName}-${version}-${arch}.${ext}'
+dmg:
+  title: '${productName} ${version}'
+  artifactName: '${productName}-${version}-${arch}.${ext}'
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
