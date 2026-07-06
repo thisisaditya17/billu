@@ -176,11 +176,17 @@ body {
 }
 
 .reminder-alert {
+  align-items: center;
+  box-sizing: border-box;
   cursor: pointer;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 7px;
+  justify-content: center;
   min-width: 220px;
   pointer-events: auto;
+  text-align: center;
+  width: 100%;
 }
 
 .timer-completion-alert:hover,
@@ -197,19 +203,25 @@ body {
   font-size: 11px;
   font-weight: 750;
   text-transform: uppercase;
+  text-align: center;
+  width: 100%;
 }
 
 .reminder-alert strong {
   color: #3a2a4f;
   font-size: 14px;
   font-weight: 750;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  text-align: center;
+  width: 100%;
 }
 
 .reminder-alert small {
   color: #725b8f;
   font-size: 12px;
   font-weight: 650;
+  text-align: center;
+  width: 100%;
 }
 
 .settings-window {
