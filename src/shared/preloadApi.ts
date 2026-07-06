@@ -22,6 +22,7 @@ export type BilluApi = {
   getPetWindowLayout: () => Promise<PetWindowLayoutContext>;
   loadTimerState: () => Promise<PersistedTimerState>;
   saveTimerState: (state: PersistedTimerState) => Promise<void>;
+  onTimerStateChanged: (callback: (state: PersistedTimerState) => void) => () => void;
   updateTimerMenuStatus: (status: TimerMenuStatus) => Promise<void>;
   onTimerCommand: (callback: (command: TimerCommand) => void) => () => void;
   showNotification: (request: NotificationRequest) => Promise<NotificationResult>;

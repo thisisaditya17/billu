@@ -1,5 +1,6 @@
 import {
   DEFAULT_PERSISTED_TIMER_STATE,
+  TIMER_DURATION_LIMITS_MINUTES,
   type ActiveTimerMode,
   type PersistedTimerState,
   type TimerCommand,
@@ -41,6 +42,7 @@ class TimerService {
   private persistedState: PersistedTimerState = DEFAULT_PERSISTED_TIMER_STATE;
   private snapshot: TimerSnapshot = createInitialSnapshot(DEFAULT_PERSISTED_TIMER_STATE);
   private tickerId?: number;
+  private unsubscribeTimerStateChanged?: () => void;
 
   getSnapshot(): TimerSnapshot {
     return this.snapshot;
@@ -66,6 +68,18 @@ class TimerService {
 
   handleCommand(command: TimerCommand): void {
     void this.initialize().then(() => this.applyCommand(command));
+  }
+
+  async updateSettings(nextSettings: TimerSettings): Promise<void> {
+    await this.initialize();
+
+    this.persistedState = {
+      ...this.persistedState,
+      settings: normalizeTimerSettings(nextSettings)
+    };
+
+    this.applyPersistedState(this.persistedState);
+    void savePersistedTimerState(this.persistedState);
   }
 
   private applyCommand(command: TimerCommand): void {
@@ -131,12 +145,11 @@ class TimerService {
 
   private async loadPersistedState(): Promise<void> {
     this.persistedState = await loadPersistedTimerState();
-    this.setSnapshot({
-      settings: this.persistedState.settings,
-      completedFocusSessions: this.persistedState.completedFocusSessions,
-      showTimerBubble: this.persistedState.preferences.showTimerBubble,
-      remainingSeconds: this.persistedState.settings.focusDurationSeconds,
-      totalSeconds: this.persistedState.settings.focusDurationSeconds
+
+    this.applyPersistedState(this.persistedState);
+    this.unsubscribeTimerStateChanged = window.billu.onTimerStateChanged((state) => {
+      this.persistedState = state;
+      this.applyPersistedState(state);
     });
   }
 
@@ -229,7 +242,9 @@ class TimerService {
   }
 
   private emit(): void {
-    void updateTimerMenuStatus(getTimerMenuStatus(this.snapshot));
+    if (isPetRenderer()) {
+      void updateTimerMenuStatus(getTimerMenuStatus(this.snapshot));
+    }
 
     for (const listener of this.listeners) {
       listener();
@@ -240,6 +255,27 @@ class TimerService {
     for (const listener of this.eventListeners) {
       listener(event);
     }
+  }
+
+  private applyPersistedState(persistedState: PersistedTimerState): void {
+    const nextSnapshot: Partial<TimerSnapshot> = {
+      settings: persistedState.settings,
+      completedFocusSessions: persistedState.completedFocusSessions,
+      showTimerBubble: persistedState.preferences.showTimerBubble
+    };
+
+    // Duration edits are intentionally applied to future sessions only; do not reset an active or paused countdown.
+    if (this.snapshot.mode === 'idle') {
+      nextSnapshot.remainingSeconds = persistedState.settings.focusDurationSeconds;
+      nextSnapshot.totalSeconds = persistedState.settings.focusDurationSeconds;
+    }
+
+    this.setSnapshot(nextSnapshot);
+  }
+
+  dispose(): void {
+    this.unsubscribeTimerStateChanged?.();
+    this.unsubscribeTimerStateChanged = undefined;
   }
 }
 
@@ -286,4 +322,38 @@ function getDurationForMode(mode: ActiveTimerMode, settings: TimerSettings): num
   }
 
   return mode === 'longBreak' ? settings.longBreakDurationSeconds : settings.shortBreakDurationSeconds;
+}
+
+function normalizeTimerSettings(settings: TimerSettings): TimerSettings {
+  return {
+    ...settings,
+    focusDurationSeconds:
+      clampMinutes(
+        secondsToMinutes(settings.focusDurationSeconds),
+        TIMER_DURATION_LIMITS_MINUTES.focus.min,
+        TIMER_DURATION_LIMITS_MINUTES.focus.max
+      ) * 60,
+    shortBreakDurationSeconds:
+      clampMinutes(
+        secondsToMinutes(settings.shortBreakDurationSeconds),
+        TIMER_DURATION_LIMITS_MINUTES.shortBreak.min,
+        TIMER_DURATION_LIMITS_MINUTES.shortBreak.max
+      ) * 60
+  };
+}
+
+function secondsToMinutes(seconds: number): number {
+  return Math.round(seconds / 60);
+}
+
+function clampMinutes(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) {
+    return min;
+  }
+
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+function isPetRenderer(): boolean {
+  return window.location.hash === '';
 }

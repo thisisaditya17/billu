@@ -9,6 +9,7 @@ export const PET_WINDOW_LAYOUT_CHANNEL = 'pet-window:layout';
 export const TIMER_COMMAND_CHANNEL = 'timer:command';
 export const TIMER_LOAD_STATE_CHANNEL = 'timer:load-state';
 export const TIMER_SAVE_STATE_CHANNEL = 'timer:save-state';
+export const TIMER_STATE_CHANGED_CHANNEL = 'timer:state-changed';
 export const TIMER_STATUS_CHANGED_CHANNEL = 'timer:status-changed';
 export const SHOW_NOTIFICATION_CHANNEL = 'notification:show';
 export const OPEN_REMINDERS_CHANNEL = 'reminders:open';

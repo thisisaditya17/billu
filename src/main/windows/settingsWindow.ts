@@ -4,6 +4,10 @@ import { createSecureWebPreferences } from './windowOptions.js';
 
 let settingsWindow: BrowserWindow | undefined;
 
+export function getSettingsWindow(): BrowserWindow | undefined {
+  return settingsWindow;
+}
+
 export function openSettingsWindow(): BrowserWindow {
   if (settingsWindow && !settingsWindow.isDestroyed()) {
     settingsWindow.focus();
@@ -12,9 +16,9 @@ export function openSettingsWindow(): BrowserWindow {
 
   settingsWindow = new BrowserWindow({
     width: 380,
-    height: 420,
+    height: 520,
     minWidth: 340,
-    minHeight: 360,
+    minHeight: 460,
     title: 'Billu Settings',
     backgroundColor: '#fbf8ff',
     resizable: false,

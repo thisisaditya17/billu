@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import packageJson from '../../../package.json';
 import {
   APP_SETTINGS_LIMITS,
@@ -6,10 +6,13 @@ import {
   type IdleFrequency,
   type ThemePreference
 } from '../../shared/settingsTypes';
+import { TIMER_DURATION_LIMITS_MINUTES } from '../../shared/timerTypes';
 import { settingsService } from '../services/settingsService';
+import { timerService, type TimerSnapshot } from '../services/timerService';
 
 export function SettingsPanel() {
   const [settings, setSettings] = useState<AppSettings>(() => settingsService.getSnapshot());
+  const [timerSnapshot, setTimerSnapshot] = useState<TimerSnapshot>(() => timerService.getSnapshot());
 
   useEffect(() => {
     void settingsService.initialize();
@@ -19,10 +22,30 @@ export function SettingsPanel() {
     });
   }, []);
 
+  useEffect(() => {
+    void timerService.initialize();
+
+    return timerService.subscribe(() => {
+      setTimerSnapshot(timerService.getSnapshot());
+    });
+  }, []);
+
   const updateSetting = <Key extends keyof AppSettings>(key: Key, value: AppSettings[Key]) => {
     void settingsService.update({
       ...settings,
       [key]: value
+    });
+  };
+  const updateTimerDuration = (
+    key: 'focusDurationSeconds' | 'shortBreakDurationSeconds',
+    minutes: number,
+    limits: { min: number; max: number }
+  ) => {
+    const clampedMinutes = clampMinutes(minutes, limits.min, limits.max);
+
+    void timerService.updateSettings({
+      ...timerSnapshot.settings,
+      [key]: clampedMinutes * 60
     });
   };
 
@@ -65,6 +88,30 @@ export function SettingsPanel() {
         />
       </section>
 
+      <section className="settings-panel" aria-label="Pomodoro settings">
+        <SettingsNumber
+          label="Focus duration"
+          value={secondsToMinutes(timerSnapshot.settings.focusDurationSeconds)}
+          min={TIMER_DURATION_LIMITS_MINUTES.focus.min}
+          max={TIMER_DURATION_LIMITS_MINUTES.focus.max}
+          suffix="minutes"
+          onCommit={(value) =>
+            updateTimerDuration('focusDurationSeconds', value, TIMER_DURATION_LIMITS_MINUTES.focus)
+          }
+        />
+        <SettingsNumber
+          label="Rest duration"
+          value={secondsToMinutes(timerSnapshot.settings.shortBreakDurationSeconds)}
+          min={TIMER_DURATION_LIMITS_MINUTES.shortBreak.min}
+          max={TIMER_DURATION_LIMITS_MINUTES.shortBreak.max}
+          suffix="minutes"
+          onCommit={(value) =>
+            updateTimerDuration('shortBreakDurationSeconds', value, TIMER_DURATION_LIMITS_MINUTES.shortBreak)
+          }
+        />
+        <p className="settings-note">Changes apply to the next focus or rest session.</p>
+      </section>
+
       <section className="settings-panel" aria-label="App settings">
         <SettingsToggle
           label="Always on top"
@@ -84,7 +131,6 @@ export function SettingsPanel() {
         <SettingsToggle
           label="Sound"
           checked={settings.soundEnabled}
-          note="Placeholder"
           onChange={(value) => updateSetting('soundEnabled', value)}
         />
         <SettingsSelect<ThemePreference>
@@ -142,6 +188,72 @@ function SettingsRange({ label, value, min, max, step, suffix, onChange }: Setti
   );
 }
 
+type SettingsNumberProps = {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  suffix: string;
+  onCommit: (value: number) => void;
+};
+
+function SettingsNumber({ label, value, min, max, suffix, onCommit }: SettingsNumberProps) {
+  const [draft, setDraft] = useState(() => String(value));
+
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
+  const commitDraft = (nextDraft = draft) => {
+    if (!nextDraft) {
+      setDraft(String(value));
+      return;
+    }
+
+    const nextValue = clampMinutes(Number(nextDraft), min, max);
+    setDraft(String(nextValue));
+
+    if (nextValue !== value) {
+      onCommit(nextValue);
+    }
+  };
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commitDraft(event.currentTarget.value);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setDraft(String(value));
+    }
+  };
+
+  return (
+    <label className="settings-control">
+      <span>
+        {label}
+        <strong>
+          {value} {suffix}
+        </strong>
+      </span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        step={1}
+        value={draft}
+        onChange={(event) => {
+          if (/^\d*$/.test(event.target.value)) {
+            setDraft(event.target.value);
+          }
+        }}
+        onBlur={() => commitDraft()}
+        onKeyDown={handleKeyDown}
+      />
+    </label>
+  );
+}
+
 type SettingsToggleProps = {
   label: string;
   checked: boolean;
@@ -181,4 +293,16 @@ function SettingsSelect<Value extends string>({ label, value, options, onChange 
       </select>
     </label>
   );
+}
+
+function secondsToMinutes(seconds: number): number {
+  return Math.round(seconds / 60);
+}
+
+function clampMinutes(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) {
+    return min;
+  }
+
+  return Math.min(max, Math.max(min, Math.round(value)));
 }

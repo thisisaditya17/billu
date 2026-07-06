@@ -7,7 +7,7 @@ import { getTimerMenuStatus, registerTimerIpc, sendTimerCommand } from './ipc/ti
 import { registerSpriteAssetProtocol, registerSpriteAssetScheme } from './protocols/spriteAssetProtocol.js';
 import { createPetWindow } from './windows/petWindow.js';
 import { openReminderWindow } from './windows/reminderWindow.js';
-import { openSettingsWindow } from './windows/settingsWindow.js';
+import { getSettingsWindow, openSettingsWindow } from './windows/settingsWindow.js';
 
 registerSpriteAssetScheme();
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -23,7 +23,10 @@ void app.whenReady().then(() => {
     getPetWindow: () => petWindow
   });
   registerPetWindowIpc(() => petWindow);
-  registerTimerIpc(() => petWindow);
+  registerTimerIpc({
+    getPetWindow: () => petWindow,
+    getSettingsWindow
+  });
   registerNotificationIpc(() => petWindow);
   registerReminderIpc(openReminderWindow);
   petWindow = createPetWindow({

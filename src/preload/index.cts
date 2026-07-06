@@ -20,6 +20,7 @@ const PET_WINDOW_LAYOUT_CHANNEL = 'pet-window:layout';
 const TIMER_COMMAND_CHANNEL = 'timer:command';
 const TIMER_LOAD_STATE_CHANNEL = 'timer:load-state';
 const TIMER_SAVE_STATE_CHANNEL = 'timer:save-state';
+const TIMER_STATE_CHANGED_CHANNEL = 'timer:state-changed';
 const TIMER_STATUS_CHANGED_CHANNEL = 'timer:status-changed';
 const SHOW_NOTIFICATION_CHANNEL = 'notification:show';
 const OPEN_REMINDERS_CHANNEL = 'reminders:open';
@@ -47,6 +48,12 @@ contextBridge.exposeInMainWorld('billu', {
   getPetWindowLayout: () => ipcRenderer.invoke(PET_WINDOW_LAYOUT_CHANNEL) as Promise<PetWindowLayoutContext>,
   loadTimerState: () => ipcRenderer.invoke(TIMER_LOAD_STATE_CHANNEL),
   saveTimerState: (state: PersistedTimerState) => ipcRenderer.invoke(TIMER_SAVE_STATE_CHANNEL, state),
+  onTimerStateChanged: (callback: (state: PersistedTimerState) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, state: PersistedTimerState) => callback(state);
+
+    ipcRenderer.on(TIMER_STATE_CHANGED_CHANNEL, listener);
+    return () => ipcRenderer.removeListener(TIMER_STATE_CHANGED_CHANNEL, listener);
+  },
   updateTimerMenuStatus: (status: TimerMenuStatus) => ipcRenderer.invoke(TIMER_STATUS_CHANGED_CHANNEL, status),
   onTimerCommand: (callback: (command: TimerCommand) => void) => {
     const listener = (_event: Electron.IpcRendererEvent, command: unknown) => {

@@ -6,7 +6,7 @@ Billu is a tiny macOS desktop companion built with Electron, React, TypeScript, 
 
 - Floating transparent always-on-top pet window
 - Smooth Billu sprite animations from the supplied sprite pack
-- Hover dance, click tricks, reminders, a 25-minute focus timer with 5-minute breaks, and speech bubbles
+- Hover dance, click tricks, reminders, a customizable focus timer, and speech bubbles
 - Native macOS notifications and optional reminder/timer sounds
 - Settings for size, animation speed, idle behavior, notifications, launch at login, theme, and always-on-top
 
@@ -72,8 +72,8 @@ release/
 ## Install Billu on a Mac
 
 1. Open the correct DMG from `release/`:
-   - `Billu-0.1.0-arm64.dmg` for Apple Silicon Macs.
-   - `Billu-0.1.0-x64.dmg` for Intel Macs.
+   - `Billu-0.1.1-arm64.dmg` for Apple Silicon Macs.
+   - `Billu-0.1.1-x64.dmg` for Intel Macs.
 2. Drag `Billu` into `Applications`.
 3. Open `Applications`, then open `Billu`.
 4. If macOS warns that the app is from an unidentified developer, right-click `Billu`, choose `Open`, then confirm.

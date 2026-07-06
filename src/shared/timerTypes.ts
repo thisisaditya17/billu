@@ -37,6 +37,17 @@ export type NotificationResult = {
   shown: boolean;
 };
 
+export const TIMER_DURATION_LIMITS_MINUTES = {
+  focus: {
+    min: 1,
+    max: 180
+  },
+  shortBreak: {
+    min: 1,
+    max: 60
+  }
+} as const;
+
 export const DEFAULT_TIMER_SETTINGS: TimerSettings = {
   focusDurationSeconds: 25 * 60,
   shortBreakDurationSeconds: 5 * 60,

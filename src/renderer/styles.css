@@ -342,6 +342,7 @@ body {
   width: 100%;
 }
 
+.settings-control input[type="number"],
 .settings-control select {
   background: rgb(255 251 255 / 92%);
   border: 1px solid rgb(108 78 140 / 18%);
@@ -353,6 +354,13 @@ body {
   height: 36px;
   outline: none;
   padding: 0 10px;
+}
+
+.settings-note {
+  color: #725b8f;
+  font-size: 12px;
+  line-height: 1.35;
+  margin: 0;
 }
 
 .settings-toggle input[type="checkbox"] {

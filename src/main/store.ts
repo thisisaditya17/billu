@@ -2,6 +2,7 @@ import Store from 'electron-store';
 import type { Rectangle } from 'electron';
 import {
   DEFAULT_PERSISTED_TIMER_STATE,
+  TIMER_DURATION_LIMITS_MINUTES,
   type PersistedTimerState,
   type TimerPreferences,
   type TimerSettings
@@ -120,8 +121,16 @@ function isTimerSettings(value: unknown): value is TimerSettings {
 
   const settings = value as Partial<TimerSettings>;
   return (
-    isPositiveDuration(settings.focusDurationSeconds) &&
-    isPositiveDuration(settings.shortBreakDurationSeconds) &&
+    isDurationWithinMinutes(
+      settings.focusDurationSeconds,
+      TIMER_DURATION_LIMITS_MINUTES.focus.min,
+      TIMER_DURATION_LIMITS_MINUTES.focus.max
+    ) &&
+    isDurationWithinMinutes(
+      settings.shortBreakDurationSeconds,
+      TIMER_DURATION_LIMITS_MINUTES.shortBreak.min,
+      TIMER_DURATION_LIMITS_MINUTES.shortBreak.max
+    ) &&
     isPositiveDuration(settings.longBreakDurationSeconds) &&
     typeof settings.longBreakInterval === 'number' &&
     Number.isInteger(settings.longBreakInterval) &&
@@ -140,6 +149,15 @@ function isTimerPreferences(value: unknown): value is TimerPreferences {
 
 function isPositiveDuration(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 24 * 60 * 60;
+}
+
+function isDurationWithinMinutes(value: unknown, minMinutes: number, maxMinutes: number): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= minMinutes * 60 &&
+    value <= maxMinutes * 60
+  );
 }
 
 function isAppSettings(value: unknown): value is AppSettings {

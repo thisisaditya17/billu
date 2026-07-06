@@ -4,7 +4,7 @@ Use this checklist before sharing a Billu DMG.
 
 ## Install
 
-- [ ] Open `release/Billu-0.1.0-arm64.dmg` on an Apple Silicon Mac, or `release/Billu-0.1.0-x64.dmg` on an Intel Mac.
+- [ ] Open `release/Billu-0.1.1-arm64.dmg` on an Apple Silicon Mac, or `release/Billu-0.1.1-x64.dmg` on an Intel Mac.
 - [ ] Drag `Billu` into `Applications`.
 - [ ] Open `Billu` from `Applications`.
 - [ ] If macOS blocks the unsigned app, right-click `Billu`, choose `Open`, then confirm.
@@ -24,7 +24,8 @@ Use this checklist before sharing a Billu DMG.
 - [ ] Start Focus Timer from the context menu.
 - [ ] Confirm the timer bubble appears.
 - [ ] Pause, Resume, Stop, and Skip Session work from the context menu.
-- [ ] Completing or skipping a focus session starts a 5-minute break.
+- [ ] Completing or skipping a focus session starts the configured rest break.
+- [ ] Focus and rest durations can be changed in Settings and apply to future sessions.
 - [ ] Completing or skipping a session shows a speech bubble, plays celebrate, and the completion alert can be clicked to dismiss.
 
 ## Reminders

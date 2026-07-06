@@ -5,8 +5,8 @@ Billu is a tiny desktop companion for your Mac. He sits on your screen, reacts w
 ## Install Billu on Mac
 
 1. Choose the right DMG for your Mac:
-   - Apple Silicon Macs: `Billu-0.1.0-arm64.dmg`
-   - Intel Macs: `Billu-0.1.0-x64.dmg`
+   - Apple Silicon Macs: `Billu-0.1.1-arm64.dmg`
+   - Intel Macs: `Billu-0.1.1-x64.dmg`
 2. Open the DMG.
 3. Drag `Billu` into the `Applications` folder.
 4. Open `Applications`.
@@ -50,7 +50,7 @@ The right-click menu lets you:
 
 Use the right-click menu and choose `Start Focus Timer`.
 
-Billu starts a 25-minute focus session and shows a small timer bubble. When the session ends, Billu celebrates and starts a 5-minute break. Long breaks are saved for a future version.
+Billu starts a focus session and shows a small timer bubble. The default is 25 minutes of focus followed by a 5-minute rest, and both durations can be changed in Settings. Long breaks are saved for a future version.
 
 When the Pomodoro completion alert appears, click it to dismiss it and stop the timer sound immediately. If you leave it alone, it disappears automatically after about 10 seconds. You can pause, resume, stop, or skip from the right-click menu.
 
@@ -71,6 +71,7 @@ Settings let you change:
 - Pet size
 - Animation speed
 - Idle behavior frequency
+- Focus and rest duration
 - Sound
 - Always on top
 - Launch at login
