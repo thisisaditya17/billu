@@ -5,16 +5,17 @@ export type TimerCompletionMessage = {
 
 type TimerCompletionAlertProps = {
   alert?: TimerCompletionMessage;
+  onDismiss: () => void;
 };
 
-export function TimerCompletionAlert({ alert }: TimerCompletionAlertProps) {
+export function TimerCompletionAlert({ alert, onDismiss }: TimerCompletionAlertProps) {
   if (!alert) {
     return null;
   }
 
   return (
-    <div className="timer-completion-alert" aria-live="assertive">
+    <button className="timer-completion-alert" type="button" aria-live="assertive" onClick={onDismiss}>
       {alert.text}
-    </div>
+    </button>
   );
 }

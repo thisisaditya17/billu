@@ -125,6 +125,10 @@ export function usePetController() {
     void reminderService.dismissReminder(reminder.id).then(showNextReminderAlert);
   }, []);
 
+  const dismissTimerCompletionAlert = useCallback(() => {
+    clearTimerCompletionAlert();
+  }, []);
+
   function showReminderAlert(reminder: Reminder): void {
     activeReminderAlert.current = reminder;
     setReminderAlert(reminder);
@@ -173,19 +177,21 @@ export function usePetController() {
   function showTimerCompletionAlert(text: string): void {
     timerAlertId.current += 1;
 
+    clearTimerCompletionAlert();
+    timerSound.current = audioService.play('timer', { durationMs: TIMER_COMPLETION_ALERT_DURATION_MS });
+    setTimerCompletionAlert({ id: timerAlertId.current, text: text.trim() });
+    timerAlertTimer.current = window.setTimeout(clearTimerCompletionAlert, TIMER_COMPLETION_ALERT_DURATION_MS);
+  }
+
+  function clearTimerCompletionAlert(): void {
     if (timerAlertTimer.current) {
       window.clearTimeout(timerAlertTimer.current);
+      timerAlertTimer.current = undefined;
     }
 
     timerSound.current?.stop();
-    timerSound.current = audioService.play('timer', { durationMs: TIMER_COMPLETION_ALERT_DURATION_MS });
-    setTimerCompletionAlert({ id: timerAlertId.current, text });
-    timerAlertTimer.current = window.setTimeout(() => {
-      timerAlertTimer.current = undefined;
-      timerSound.current?.stop();
-      timerSound.current = undefined;
-      setTimerCompletionAlert(undefined);
-    }, TIMER_COMPLETION_ALERT_DURATION_MS);
+    timerSound.current = undefined;
+    setTimerCompletionAlert(undefined);
   }
 
   const handleAnimationComplete = useCallback(
@@ -251,7 +257,7 @@ export function usePetController() {
   useEffect(() => {
     return timerService.subscribeEvents((event) => {
       if (event.type === 'focusStarted') {
-        speechBubbleService.enqueue('Time to focus!');
+        speechBubbleService.enqueue('Time to Focus');
       } else if (event.type === 'focusCompleted') {
         showTimerCompletionAlert(
           event.nextBreakMode === 'longBreak' ? 'Focus complete. Long break time!' : 'Focus complete. Break time!'
@@ -361,6 +367,7 @@ export function usePetController() {
     activeState: snapshot.activeState,
     activeAnimation: snapshot.activeAnimation,
     dismissReminderAlert,
+    dismissTimerCompletionAlert,
     reminderAlert,
     speechMessage,
     settingsSnapshot,

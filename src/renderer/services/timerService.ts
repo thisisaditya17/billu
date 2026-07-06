@@ -9,6 +9,8 @@ import {
 } from '../../shared/timerTypes';
 import { loadPersistedTimerState, savePersistedTimerState, updateTimerMenuStatus } from '../store/appStore';
 
+const ENABLE_LONG_BREAKS = false;
+
 export type TimerSnapshot = {
   mode: TimerMode;
   activeMode?: ActiveTimerMode;
@@ -271,7 +273,11 @@ function getNextBreakMode(
   completedFocusSessions: number,
   settings: TimerSettings
 ): Extract<ActiveTimerMode, 'shortBreak' | 'longBreak'> {
-  return completedFocusSessions % settings.longBreakInterval === 0 ? 'longBreak' : 'shortBreak';
+  if (ENABLE_LONG_BREAKS && completedFocusSessions % settings.longBreakInterval === 0) {
+    return 'longBreak';
+  }
+
+  return 'shortBreak';
 }
 
 function getDurationForMode(mode: ActiveTimerMode, settings: TimerSettings): number {

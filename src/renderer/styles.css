@@ -154,7 +154,10 @@ body {
 }
 
 .timer-completion-alert {
-  pointer-events: none;
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  pointer-events: auto;
   text-align: center;
 }
 
@@ -166,6 +169,8 @@ body {
   pointer-events: auto;
 }
 
+.timer-completion-alert:hover,
+.timer-completion-alert:focus-visible,
 .reminder-alert:hover,
 .reminder-alert:focus-visible {
   border-color: rgb(126 83 166 / 32%);

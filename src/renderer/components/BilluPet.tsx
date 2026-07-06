@@ -14,6 +14,7 @@ export function BilluPet() {
     activeAnimation,
     activeState,
     dismissReminderAlert,
+    dismissTimerCompletionAlert,
     reminderAlert,
     speechMessage,
     settingsSnapshot,
@@ -48,7 +49,7 @@ export function BilluPet() {
     >
       <OverlayStack isVisible={hasVisibleOverlay} layoutContext={layoutContext} stageMetrics={stageMetrics}>
         <ReminderAlert reminder={reminderAlert} onDismiss={dismissReminderAlert} />
-        <TimerCompletionAlert alert={timerCompletionAlert} />
+        <TimerCompletionAlert alert={timerCompletionAlert} onDismiss={dismissTimerCompletionAlert} />
         <SpeechBubble message={speechMessage} />
         <TimerBubble timer={timerSnapshot} />
       </OverlayStack>

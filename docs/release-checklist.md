@@ -24,7 +24,8 @@ Use this checklist before sharing a Billu DMG.
 - [ ] Start Focus Timer from the context menu.
 - [ ] Confirm the timer bubble appears.
 - [ ] Pause, Resume, Stop, and Skip Session work from the context menu.
-- [ ] Completing or skipping a session shows a speech bubble and plays celebrate.
+- [ ] Completing or skipping a focus session starts a 5-minute break.
+- [ ] Completing or skipping a session shows a speech bubble, plays celebrate, and the completion alert can be clicked to dismiss.
 
 ## Reminders
 

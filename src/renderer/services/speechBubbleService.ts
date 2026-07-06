@@ -25,9 +25,15 @@ class SpeechBubbleService {
   }
 
   enqueue(text: string, durationMs = DEFAULT_MESSAGE_DURATION_MS): void {
+    const normalizedText = text.trim();
+
+    if (!normalizedText) {
+      return;
+    }
+
     this.queue.push({
       id: this.messageId + 1,
-      text,
+      text: normalizedText,
       durationMs
     });
     this.messageId += 1;

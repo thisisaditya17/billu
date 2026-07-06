@@ -50,7 +50,9 @@ The right-click menu lets you:
 
 Use the right-click menu and choose `Start Focus Timer`.
 
-Billu starts a focus session and shows a small timer bubble. When the session ends, Billu celebrates and lets you know it is break time. You can pause, resume, stop, or skip from the right-click menu.
+Billu starts a 25-minute focus session and shows a small timer bubble. When the session ends, Billu celebrates and starts a 5-minute break. Long breaks are saved for a future version.
+
+When the Pomodoro completion alert appears, click it to dismiss it and stop the timer sound immediately. If you leave it alone, it disappears automatically after about 10 seconds. You can pause, resume, stop, or skip from the right-click menu.
 
 ## Reminders
 

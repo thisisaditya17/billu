@@ -6,7 +6,7 @@ Billu is a tiny macOS desktop companion built with Electron, React, TypeScript, 
 
 - Floating transparent always-on-top pet window
 - Smooth Billu sprite animations from the supplied sprite pack
-- Hover dance, click tricks, reminders, Pomodoro timer, and speech bubbles
+- Hover dance, click tricks, reminders, a 25-minute focus timer with 5-minute breaks, and speech bubbles
 - Native macOS notifications and optional reminder/timer sounds
 - Settings for size, animation speed, idle behavior, notifications, launch at login, theme, and always-on-top
 
