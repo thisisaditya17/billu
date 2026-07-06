@@ -98,6 +98,7 @@ body {
   border: 1px solid rgb(126 83 166 / 14%);
   border-radius: 18px;
   box-shadow: 0 14px 30px rgb(78 52 105 / 16%);
+  box-sizing: border-box;
   color: #4b3566;
   font-size: 14px;
   font-weight: 650;
@@ -108,6 +109,19 @@ body {
   pointer-events: none;
   text-align: center;
   width: fit-content;
+}
+
+.speech-bubble[data-variant="focus-prompt"] {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 750;
+  justify-content: center;
+  line-height: 1.1;
+  max-width: none;
+  min-height: 42px;
+  min-width: 180px;
+  padding: 10px 16px;
+  white-space: nowrap;
 }
 
 .timer-bubble {
