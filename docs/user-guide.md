@@ -18,11 +18,21 @@ Billy's custom interactions use high-resolution transparent sprite sheets prepar
 
 ## Install Billu on Mac
 
+The easiest way, which also replaces an older Billu: download **[Install-Billu.zip](https://github.com/thisisaditya17/billu/releases/latest/download/Install-Billu.zip)**, open it, and double-click **Install Billu**. The first time, macOS asks you to allow it: choose **Done**, then **System Settings → Privacy & Security → Open Anyway**. Billu downloads, checks itself, keeps your settings, and opens.
+
+Or paste this into **Terminal** and press Return (no security prompt):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/thisisaditya17/billu/main/scripts/Install%20Billu.command | bash
+```
+
+Or install from a DMG:
+
 1. Choose the right DMG for your Mac: `Billu-0.2.0-arm64.dmg` for Apple Silicon or `Billu-0.2.0-x64.dmg` for Intel.
 2. Open the DMG and drag `Billu` into `Applications`.
 3. Open Billu from `Applications`.
 
-Development builds are unsigned. If macOS blocks a build you trust, right-click Billu in `Applications`, choose `Open`, and confirm the first launch.
+Billu isn't notarized by Apple. If macOS says it can't verify Billu, choose Done, then open System Settings → Privacy & Security and click Open Anyway.
 
 ## Move and Play
 

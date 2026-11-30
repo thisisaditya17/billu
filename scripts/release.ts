@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync, writeFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
+import { buildInstaller } from './installer/buildInstaller';
 import { compareVersions, isUpdateManifest, isVersion, UPDATE_MANIFEST_NAME, UPDATE_REPOSITORY, type UpdateManifest } from '../src/shared/updateTypes';
 
 const root = process.cwd();
@@ -47,6 +48,8 @@ for (const [arch, directory] of [['arm64', 'mac-arm64'], ['x64', 'mac']] as cons
 if (!isUpdateManifest(manifest)) throw new Error('Generated update manifest is invalid');
 writeFileSync(out(UPDATE_MANIFEST_NAME), `${JSON.stringify(manifest, null, 2)}\n`);
 files.push(out(UPDATE_MANIFEST_NAME));
+// A double-click installer that always fetches the newest release and replaces an older Billu.
+files.push(buildInstaller(root, out('')));
 
 const publish = ['release', 'create', `v${version}`, ...files, '--repo', UPDATE_REPOSITORY,
   '--title', `Billu ${version}${headline ? ` — ${headline}` : ''}`, '--notes', notes || `Billu ${version}`];

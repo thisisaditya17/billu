@@ -108,12 +108,30 @@ Billu uses its own small updater rather than Electron's built-in one, because th
 
 ## Install Billu on a Mac
 
+### The easy way: Install Billu
+
+1. Download **[Install-Billu.zip](https://github.com/thisisaditya17/billu/releases/latest/download/Install-Billu.zip)**. This link always points at the newest release.
+2. Open the zip, then double-click **Install Billu**.
+3. The first time only, macOS says it can't verify the app (Billu isn't notarized by Apple). Choose **Done**, open **System Settings → Privacy & Security**, click **Open Anyway** next to Install Billu, and confirm.
+
+It downloads the newest Billu for your Mac (Apple chip or Intel), checks its size, checksum and signature, quits any running Billu, replaces the old copy (settings, reminders and special days are kept) and opens it. If anything fails, the old Billu is left as it was. After that, Billu updates itself.
+
+Prefer Terminal? This does the same with no security prompt at all:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/thisisaditya17/billu/main/scripts/Install%20Billu.command | bash
+```
+
+The installer is built from [`scripts/Install Billu.command`](scripts/Install%20Billu.command) and [`scripts/installer/`](scripts/installer/); `npm run release` attaches it to every release.
+
+### From a DMG
+
 1. Open the correct DMG from `release/`:
    - `Billu-0.2.0-arm64.dmg` for Apple Silicon Macs.
    - `Billu-0.2.0-x64.dmg` for Intel Macs.
 2. Drag `Billu` into `Applications`.
 3. Open `Applications`, then open `Billu`.
-4. If macOS warns that the app is from an unidentified developer, right-click `Billu`, choose `Open`, then confirm.
+4. If macOS says it can't verify Billu, choose Done, then open System Settings → Privacy & Security and click Open Anyway.
 
 For a friendly walkthrough of installing and using Billu, see [docs/user-guide.md](docs/user-guide.md).
 
@@ -122,7 +140,7 @@ For a friendly walkthrough of installing and using Billu, see [docs/user-guide.m
 - App name: `Billu`
 - Bundle identifier: `com.billu.desktop`
 - App icon: `build/icon.icns`, derived from the supplied Billu thumbnail and stored outside the sprite pack
-- Builds are ad-hoc signed (free, no Apple account); they are not notarized, so the first launch needs right-click → Open
+- Builds are ad-hoc signed (free, no Apple account); they are not notarized, so the first launch of a downloaded app needs System Settings → Privacy & Security → Open Anyway
 
 ## Release QA
 
