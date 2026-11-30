@@ -10,6 +10,10 @@ files:
   - dist/shared/**/*
   - package.json
 extraResources:
+  - from: assets/billy_sprite_pack
+    to: assets/billy_sprite_pack
+    filter:
+      - '**/*'
   - from: assets/billu_sprite_pack
     to: assets/billu_sprite_pack
     filter:
@@ -21,6 +25,10 @@ extraResources:
 mac:
   category: public.app-category.productivity
   icon: build/icon.icns
+  # Free ad-hoc signature: seals the whole bundle so copies shared between our Macs
+  # open via "Open Anyway" instead of being reported as damaged. No Apple account needed.
+  identity: '-'
+  hardenedRuntime: false
   target:
     - target: dmg
       arch:

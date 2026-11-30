@@ -1,16 +1,22 @@
-import type { TimerSnapshot } from '../services/timerService';
+import { useSyncExternalStore } from 'react';
+import { timerService, type TimerSnapshot } from '../services/timerService';
 
-type TimerBubbleProps = {
-  timer: TimerSnapshot;
-};
+const subscribe = (listener: () => void) => timerService.subscribe(listener);
+const getSnapshot = () => timerService.getSnapshot();
+const getVisible = () => timerService.getSnapshot().showTimerBubble && timerService.getSnapshot().mode !== 'idle';
 
-export function TimerBubble({ timer }: TimerBubbleProps) {
+export function useTimerBubbleVisible(): boolean {
+  return useSyncExternalStore(subscribe, getVisible);
+}
+
+export function TimerBubble() {
+  const timer = useSyncExternalStore(subscribe, getSnapshot);
   if (!timer.showTimerBubble || timer.mode === 'idle') {
     return null;
   }
 
   return (
-    <div className="timer-bubble" aria-live="polite">
+    <div className="timer-bubble" aria-label={`${getTimerLabel(timer)} timer`}>
       <span>{getTimerLabel(timer)}</span>
       <strong>{formatRemainingTime(timer.remainingSeconds)}</strong>
     </div>

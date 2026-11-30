@@ -1,5 +1,5 @@
 import Store from 'electron-store';
-import type { Rectangle } from 'electron';
+import { app, type Rectangle } from 'electron';
 import {
   DEFAULT_PERSISTED_TIMER_STATE,
   TIMER_DURATION_LIMITS_MINUTES,
@@ -8,13 +8,11 @@ import {
   type TimerSettings
 } from '../shared/timerTypes.js';
 import type { Reminder, ReminderRepeat } from '../shared/reminderTypes.js';
-import {
-  APP_SETTINGS_LIMITS,
-  DEFAULT_APP_SETTINGS,
-  type AppSettings,
-  type IdleFrequency,
-  type ThemePreference
-} from '../shared/settingsTypes.js';
+import type { AppSettings } from '../shared/settingsTypes.js';
+import { APP_SETTINGS_VERSION, isAppSettings, migrateAppSettings } from '../shared/settingsValidation.js';
+import { DEFAULT_COMPANION_STATE, isCompanionState, type CompanionState } from '../shared/companionTypes.js';
+import { isTimerRuntime, isTimerCompletion } from '../shared/timerState.js';
+import { createPreferenceDeserializer } from './preferenceRecovery.js';
 
 export type StoredWindowBounds = {
   x: number;
@@ -25,13 +23,16 @@ export type StoredWindowBounds = {
 
 type BilluStore = {
   appSettings?: AppSettings;
+  appSettingsVersion?: number;
+  companion?: CompanionState;
   petWindowBounds?: StoredWindowBounds;
   timer?: PersistedTimerState;
   reminders?: Reminder[];
 };
 
 const store = new Store<BilluStore>({
-  name: 'billu-preferences'
+  name: 'billu-preferences',
+  deserialize: createPreferenceDeserializer(app.getPath('userData'))
 });
 
 export function getPetWindowBounds(): StoredWindowBounds | undefined {
@@ -50,7 +51,10 @@ export function setPetWindowBounds(bounds: Rectangle): void {
 
 export function getAppSettings(): AppSettings {
   const settings = store.get('appSettings');
-  return isAppSettings(settings) ? settings : DEFAULT_APP_SETTINGS;
+  if (store.get('appSettingsVersion') === APP_SETTINGS_VERSION && isAppSettings(settings)) return settings;
+  const migrated = migrateAppSettings(settings);
+  store.set({ appSettings: migrated, appSettingsVersion: APP_SETTINGS_VERSION });
+  return migrated;
 }
 
 export function setAppSettings(settings: AppSettings): AppSettings {
@@ -58,17 +62,24 @@ export function setAppSettings(settings: AppSettings): AppSettings {
     throw new Error('Invalid app settings');
   }
 
-  store.set('appSettings', settings);
+  store.set({ appSettings: settings, appSettingsVersion: APP_SETTINGS_VERSION });
   return settings;
 }
 
 export function getPersistedTimerState(): PersistedTimerState {
   const persistedTimer = store.get('timer');
-  return isPersistedTimerState(persistedTimer) ? persistedTimer : DEFAULT_PERSISTED_TIMER_STATE;
+  if (!isPersistedTimerState(persistedTimer)) return DEFAULT_PERSISTED_TIMER_STATE;
+  return {
+    ...persistedTimer,
+    runtime: isTimerRuntime(persistedTimer.runtime) ? persistedTimer.runtime : undefined,
+    pendingCompletion: isTimerCompletion(persistedTimer.pendingCompletion) ? persistedTimer.pendingCompletion : undefined
+  };
 }
 
 export function setPersistedTimerState(timer: PersistedTimerState): void {
-  if (!isPersistedTimerState(timer)) {
+  if (!isPersistedTimerState(timer) ||
+      (timer.runtime !== undefined && !isTimerRuntime(timer.runtime)) ||
+      (timer.pendingCompletion !== undefined && !isTimerCompletion(timer.pendingCompletion))) {
     throw new Error('Invalid timer state');
   }
 
@@ -85,7 +96,7 @@ export function setStoredReminders(reminders: Reminder[]): void {
     throw new Error('Invalid reminders');
   }
 
-  store.set('reminders', reminders.sort(compareReminders));
+  store.set('reminders', [...reminders].sort(compareReminders));
 }
 
 function isStoredWindowBounds(value: unknown): value is StoredWindowBounds {
@@ -160,37 +171,6 @@ function isDurationWithinMinutes(value: unknown, minMinutes: number, maxMinutes:
   );
 }
 
-function isAppSettings(value: unknown): value is AppSettings {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
-  const settings = value as Partial<AppSettings>;
-  return (
-    typeof settings.petSize === 'number' &&
-    Number.isInteger(settings.petSize) &&
-    settings.petSize >= APP_SETTINGS_LIMITS.petSize.min &&
-    settings.petSize <= APP_SETTINGS_LIMITS.petSize.max &&
-    typeof settings.animationSpeed === 'number' &&
-    settings.animationSpeed >= APP_SETTINGS_LIMITS.animationSpeed.min &&
-    settings.animationSpeed <= APP_SETTINGS_LIMITS.animationSpeed.max &&
-    isIdleFrequency(settings.idleFrequency) &&
-    typeof settings.soundEnabled === 'boolean' &&
-    typeof settings.alwaysOnTop === 'boolean' &&
-    typeof settings.launchAtLogin === 'boolean' &&
-    typeof settings.notificationsEnabled === 'boolean' &&
-    isThemePreference(settings.theme)
-  );
-}
-
-function isIdleFrequency(value: unknown): value is IdleFrequency {
-  return value === 'off' || value === 'low' || value === 'normal' || value === 'high';
-}
-
-function isThemePreference(value: unknown): value is ThemePreference {
-  return value === 'system' || value === 'light' || value === 'dark';
-}
-
 function isReminder(value: unknown): value is Reminder {
   if (!value || typeof value !== 'object') {
     return false;
@@ -204,7 +184,9 @@ function isReminder(value: unknown): value is Reminder {
     isReminderRepeat(reminder.repeat) &&
     isIsoDate(reminder.createdAt) &&
     isIsoDate(reminder.updatedAt) &&
-    (reminder.completedAt === undefined || isIsoDate(reminder.completedAt))
+    (reminder.recurrenceAnchorAt === undefined || isIsoDate(reminder.recurrenceAnchorAt)) &&
+    (reminder.completedAt === undefined || isIsoDate(reminder.completedAt)) &&
+    (reminder.presentedAt === undefined || isIsoDate(reminder.presentedAt))
   );
 }
 
@@ -222,4 +204,15 @@ function isIsoDate(value: unknown): value is string {
 
 function compareReminders(a: Reminder, b: Reminder): number {
   return Date.parse(a.triggerAt) - Date.parse(b.triggerAt);
+}
+
+export function getCompanionState(): CompanionState {
+  const state = store.get('companion');
+  return isCompanionState(state) ? state : { ...DEFAULT_COMPANION_STATE };
+}
+
+export function setCompanionState(state: CompanionState): CompanionState {
+  if (!isCompanionState(state)) throw new Error('Invalid companion state');
+  store.set('companion', state);
+  return state;
 }

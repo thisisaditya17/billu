@@ -15,6 +15,12 @@ class SpeechBubbleService {
   private queue: SpeechBubbleMessage[] = [];
   private timerId?: number;
 
+  constructor() {
+    settingsService.subscribe(() => {
+      if (!settingsService.getSnapshot().speechEnabled) this.clear();
+    });
+  }
+
   getSnapshot(): SpeechBubbleMessage | undefined {
     return this.currentMessage;
   }
@@ -24,12 +30,15 @@ class SpeechBubbleService {
     return () => this.listeners.delete(listener);
   }
 
-  enqueue(text: string, durationMs = DEFAULT_MESSAGE_DURATION_MS): void {
+  /** `always` is for words the user wrote themselves, such as a special-day message. */
+  enqueue(text: string, durationMs = DEFAULT_MESSAGE_DURATION_MS, always = false): void {
     const normalizedText = text.trim();
 
-    if (!normalizedText) {
+    if (!normalizedText || (!always && !settingsService.getSnapshot().speechEnabled) || this.currentMessage?.text === normalizedText) {
       return;
     }
+
+    if (this.queue.length >= 2) return;
 
     this.queue.push({
       id: this.messageId + 1,
@@ -49,6 +58,15 @@ class SpeechBubbleService {
     this.currentMessage = undefined;
     this.emit();
     this.showNextIfIdle();
+  }
+
+  clear(): void {
+    if (this.timerId !== undefined) window.clearTimeout(this.timerId);
+    this.timerId = undefined;
+    this.queue = [];
+    if (!this.currentMessage) return;
+    this.currentMessage = undefined;
+    this.emit();
   }
 
   private showNextIfIdle(): void {
@@ -72,3 +90,4 @@ class SpeechBubbleService {
 }
 
 export const speechBubbleService = new SpeechBubbleService();
+import { settingsService } from './settingsService';

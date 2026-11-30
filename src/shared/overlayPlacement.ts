@@ -1,4 +1,4 @@
-import type { PetStageMetrics } from './petStage.js';
+import { PET_OVERLAY_MARGIN, type PetStageMetrics } from './petStage.js';
 
 export type OverlayRect = {
   x: number;
@@ -33,29 +33,35 @@ export type OverlayPlacementResult = {
   placement: OverlayPlacement;
   x: number;
   y: number;
+  maxWidth: number;
+  maxHeight: number;
 };
 
 const DEFAULT_GAP = 10;
-const DEFAULT_SCREEN_MARGIN = 8;
+const DEFAULT_SCREEN_MARGIN = PET_OVERLAY_MARGIN;
 
 export function computeOverlayPlacement(input: OverlayPlacementInput): OverlayPlacementResult {
   const gap = input.gap ?? DEFAULT_GAP;
   const screenMargin = input.screenMargin ?? DEFAULT_SCREEN_MARGIN;
   const catBounds = getCatScreenBounds(input.petWindowBounds, input.petStageMetrics);
-  const candidates = getPlacementOrder(input.preferredPlacement ?? 'above', catBounds, input.screenWorkArea).map(
+  const available = getAvailableArea(input.petWindowBounds, input.screenWorkArea, screenMargin);
+  // A stack taller than the available canvas must scroll; placement uses its fitted viewport.
+  const overlaySize = { width: Math.min(input.overlaySize.width, available.width), height: Math.min(input.overlaySize.height, available.height) };
+  const preferred = input.preferredPlacement ?? 'above';
+  const candidates = getPlacementOrder(preferred, catBounds, input.screenWorkArea).flatMap(
     (placement) => {
-      const unclamped = getCandidatePosition(placement, catBounds, input.overlaySize, gap);
-      const clamped = clampToWorkArea(unclamped, input.overlaySize, input.screenWorkArea, screenMargin);
-      const candidateRect = { ...clamped, ...input.overlaySize };
-
-      return {
-        placement,
-        x: clamped.x,
-        y: clamped.y,
-        overlapArea: getOverlapArea(candidateRect, catBounds),
-        overflowArea: getOverflowArea(candidateRect, input.screenWorkArea, screenMargin),
-        preferredPenalty: placement === input.preferredPlacement ? 0 : 1
-      };
+      const unclamped = getCandidatePosition(placement, catBounds, overlaySize, gap);
+      const clamped = clampToWorkArea(unclamped, overlaySize, available, 0);
+      // Cross-axis edge positions reduce unavoidable overlap for tall stacks in a small canvas.
+      const alternatives = placement === 'above' || placement === 'below'
+        ? [{ ...clamped, x: available.x }, { ...clamped, x: available.x + available.width - overlaySize.width }]
+        : [{ ...clamped, y: available.y }, { ...clamped, y: available.y + available.height - overlaySize.height }];
+      return [clamped, ...alternatives].map((position) => ({
+        placement, ...position,
+        overlapArea: getOverlapArea({ ...position, ...overlaySize }, catBounds),
+        preferredPenalty: placement === preferred ? 0 : 1,
+        distance: Math.hypot(position.x - unclamped.x, position.y - unclamped.y)
+      }));
     }
   );
 
@@ -64,17 +70,15 @@ export function computeOverlayPlacement(input: OverlayPlacementInput): OverlayPl
       return a.overlapArea - b.overlapArea;
     }
 
-    if (a.overflowArea !== b.overflowArea) {
-      return a.overflowArea - b.overflowArea;
-    }
-
-    return a.preferredPenalty - b.preferredPenalty;
+    return a.preferredPenalty - b.preferredPenalty || a.distance - b.distance;
   })[0];
 
   return {
     placement: best.placement,
     x: Math.round(best.x - input.petWindowBounds.x),
-    y: Math.round(best.y - input.petWindowBounds.y)
+    y: Math.round(best.y - input.petWindowBounds.y),
+    maxWidth: available.width,
+    maxHeight: available.height
   };
 }
 
@@ -165,16 +169,12 @@ function getOverlapArea(a: OverlayRect, b: OverlayRect): number {
   return overlapWidth * overlapHeight;
 }
 
-function getOverflowArea(rect: OverlayRect, workArea: OverlayRect, margin: number): number {
-  const safeArea = {
-    x: workArea.x + margin,
-    y: workArea.y + margin,
-    width: workArea.width - margin * 2,
-    height: workArea.height - margin * 2
+function getAvailableArea(window: OverlayRect, workArea: OverlayRect, margin: number): OverlayRect {
+  const x = Math.max(window.x, workArea.x) + margin;
+  const y = Math.max(window.y, workArea.y) + margin;
+  return {
+    x, y,
+    width: Math.max(0, Math.min(window.x + window.width, workArea.x + workArea.width) - margin - x),
+    height: Math.max(0, Math.min(window.y + window.height, workArea.y + workArea.height) - margin - y)
   };
-  const overflowX = Math.max(0, safeArea.x - rect.x) + Math.max(0, rect.x + rect.width - (safeArea.x + safeArea.width));
-  const overflowY =
-    Math.max(0, safeArea.y - rect.y) + Math.max(0, rect.y + rect.height - (safeArea.y + safeArea.height));
-
-  return overflowX * rect.height + overflowY * rect.width;
 }

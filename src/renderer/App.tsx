@@ -16,7 +16,11 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    const query = matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => { document.documentElement.dataset.theme = theme === 'system' ? query.matches ? 'dark' : 'light' : theme; };
+    applyTheme();
+    query.addEventListener('change', applyTheme);
+    return () => query.removeEventListener('change', applyTheme);
   }, [theme]);
 
   if (window.location.hash === '#/settings') {

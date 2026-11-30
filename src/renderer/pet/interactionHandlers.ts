@@ -1,17 +1,25 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
+import { DragRecognizer, PetStrokeRecognizer, type Movement } from './gestureRecognition';
+import { ClickRecognizer } from './clickRecognition';
+import { createMovementBatcher } from './movementBatcher';
 
 type InteractionCallbacks = {
   onHoverChange: (isHovering: boolean) => void;
   onSingleClick: () => void;
   onDoubleClick: () => void;
+  onPetStroke?: () => void;
+  onDragStart?: () => void;
+  onDragEnd?: (cancelled?: boolean) => void;
 };
 
+type PointerEvent = ReactPointerEvent<HTMLElement>;
 export type PetInteractionHandlers = {
-  onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
-  onPointerMove: (event: ReactPointerEvent<HTMLElement>) => void;
-  onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void;
-  onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => void;
+  onPointerDown: (event: PointerEvent) => void;
+  onPointerMove: (event: PointerEvent) => void;
+  onPointerUp: (event: PointerEvent) => void;
+  onPointerCancel: (event: PointerEvent) => void;
+  onLostPointerCapture: (event: PointerEvent) => void;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClick: (event: ReactMouseEvent<HTMLElement>) => void;
@@ -19,107 +27,102 @@ export type PetInteractionHandlers = {
   onContextMenu: () => void;
 };
 
-const SINGLE_CLICK_DELAY_MS = 240;
-const DRAG_THRESHOLD_PX = 4;
+type InteractionPlatform = {
+  now: () => number;
+  timeout: (callback: () => void, delay: number) => number;
+  cancelTimeout: (id: number) => void;
+  frame: (callback: () => void) => number;
+  cancelFrame: (id: number) => void;
+  move: (movement: Movement) => void;
+};
+
+const browserPlatform: InteractionPlatform = {
+  now: () => performance.now(),
+  timeout: (callback, delay) => window.setTimeout(callback, delay),
+  cancelTimeout: (id) => window.clearTimeout(id),
+  frame: (callback) => window.requestAnimationFrame(callback),
+  cancelFrame: (id) => window.cancelAnimationFrame(id),
+  move: (delta) => { void window.billu.movePetWindowBy(delta).catch(() => undefined); }
+};
 
 export function usePetInteractionHandlers(callbacks: InteractionCallbacks): PetInteractionHandlers {
-  const pendingClickTimer = useRef<number | undefined>(undefined);
-  const suppressNextClick = useRef(false);
-  const dragState = useRef({
-    isDragging: false,
-    lastScreenX: 0,
-    lastScreenY: 0,
-    totalDistance: 0
+  const callbacksRef = useRef(callbacks);
+  callbacksRef.current = callbacks;
+  const interaction = useRef<ReturnType<typeof createPetInteractionHandlers> | undefined>(undefined);
+  if (!interaction.current) interaction.current = createPetInteractionHandlers(() => callbacksRef.current);
+  useEffect(() => {
+    const current = interaction.current!;
+    const onBlur = () => { current.cancel(); callbacksRef.current.onHoverChange(false); };
+    window.addEventListener('blur', onBlur);
+    return () => { window.removeEventListener('blur', onBlur); current.cancel(); };
+  }, []);
+  return interaction.current.handlers;
+}
+
+/** Imperative recognition is separate from React so pointer cancellation can be verified directly. */
+export function createPetInteractionHandlers(getCallbacks: () => InteractionCallbacks, platform = browserPlatform) {
+  let pointerId: number | undefined;
+  const drag = new DragRecognizer();
+  const stroke = new PetStrokeRecognizer();
+  const click = new ClickRecognizer({
+    schedule: platform.timeout, cancel: platform.cancelTimeout,
+    onSingleClick: () => getCallbacks().onSingleClick(),
+    onDoubleClick: () => getCallbacks().onDoubleClick()
   });
-
-  const cancelPendingClick = useCallback(() => {
-    if (pendingClickTimer.current) {
-      window.clearTimeout(pendingClickTimer.current);
-      pendingClickTimer.current = undefined;
+  const movement = createMovementBatcher({ move: platform.move, schedule: platform.frame, cancel: platform.cancelFrame });
+  const endDrag = (cancelled = false) => {
+    movement.flush();
+    pointerId = undefined;
+    if (drag.finish()) { click.suppress(); getCallbacks().onDragEnd?.(cancelled); }
+  };
+  const cancel = () => { click.suppress(); endDrag(true); stroke.reset(); };
+  const updateDrag = (event: PointerEvent) => {
+    if (event.pointerId !== pointerId) return;
+    const wasDragging = drag.isDragging;
+    const delta = drag.move({ x: event.screenX, y: event.screenY });
+    if (delta) {
+      if (!wasDragging) { click.suppress(); getCallbacks().onDragStart?.(); }
+      movement.add(delta);
     }
-  }, []);
-
-  useEffect(() => cancelPendingClick, [cancelPendingClick]);
-
-  const stopDragging = useCallback((event: ReactPointerEvent<HTMLElement>) => {
-    const state = dragState.current;
-
-    if (!state.isDragging) {
-      return;
-    }
-
-    state.isDragging = false;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-
-    if (state.totalDistance > DRAG_THRESHOLD_PX) {
-      suppressNextClick.current = true;
-      window.setTimeout(() => {
-        suppressNextClick.current = false;
-      }, 0);
-    }
-  }, []);
-
-  return {
+  };
+  const releaseCapture = (event: PointerEvent) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  };
+  const handlers: PetInteractionHandlers = {
     onPointerDown: (event) => {
-      if (event.button !== 0) {
-        cancelPendingClick();
-        return;
-      }
-
-      cancelPendingClick();
+      stroke.reset();
+      if (event.button !== 0 || !event.isPrimary) { cancel(); return; }
+      click.press();
+      pointerId = event.pointerId;
+      drag.start({ x: event.screenX, y: event.screenY });
       event.currentTarget.setPointerCapture(event.pointerId);
-      dragState.current = {
-        isDragging: true,
-        lastScreenX: event.screenX,
-        lastScreenY: event.screenY,
-        totalDistance: 0
-      };
     },
     onPointerMove: (event) => {
-      const state = dragState.current;
-
-      if (!state.isDragging) {
-        return;
-      }
-
-      const deltaX = event.screenX - state.lastScreenX;
-      const deltaY = event.screenY - state.lastScreenY;
-
-      if (deltaX === 0 && deltaY === 0) {
-        return;
-      }
-
-      state.lastScreenX = event.screenX;
-      state.lastScreenY = event.screenY;
-      state.totalDistance += Math.abs(deltaX) + Math.abs(deltaY);
-
-      void window.billu.movePetWindowBy({ deltaX, deltaY }).catch(() => undefined);
+      if (drag.isPressed) { updateDrag(event); return; }
+      if (click.hasPending || !getCallbacks().onPetStroke) { stroke.reset(); return; }
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (stroke.sample({
+        x: event.clientX - rect.left, y: event.clientY - rect.top,
+        width: rect.width, height: rect.height, buttons: event.buttons, now: platform.now()
+      })) getCallbacks().onPetStroke?.();
     },
-    onPointerUp: stopDragging,
-    onPointerCancel: stopDragging,
-    onMouseEnter: () => callbacks.onHoverChange(true),
-    onMouseLeave: () => callbacks.onHoverChange(false),
-    onClick: (event) => {
-      if (event.button !== 0 || event.detail > 1 || suppressNextClick.current) {
-        cancelPendingClick();
-        return;
-      }
-
-      pendingClickTimer.current = window.setTimeout(() => {
-        pendingClickTimer.current = undefined;
-        callbacks.onSingleClick();
-      }, SINGLE_CLICK_DELAY_MS);
+    onPointerUp: (event) => {
+      if (event.pointerId !== pointerId) return;
+      updateDrag(event);
+      endDrag();
+      releaseCapture(event);
     },
-    onDoubleClick: (event) => {
-      if (event.button !== 0) {
-        return;
-      }
-
-      cancelPendingClick();
-      callbacks.onDoubleClick();
+    onPointerCancel: (event) => {
+      if (event.pointerId !== pointerId) return;
+      cancel();
+      releaseCapture(event);
     },
-    onContextMenu: cancelPendingClick
+    onLostPointerCapture: (event) => { if (event.pointerId === pointerId) cancel(); },
+    onMouseEnter: () => getCallbacks().onHoverChange(true),
+    onMouseLeave: () => { stroke.reset(); getCallbacks().onHoverChange(false); },
+    onClick: (event) => click.click(event.button, event.detail),
+    onDoubleClick: (event) => click.doubleClick(event.button),
+    onContextMenu: cancel
   };
+  return { handlers, cancel };
 }

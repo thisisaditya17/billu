@@ -1,27 +1,36 @@
 import metadata from '../../../assets/billu_sprite_pack/metadata.json';
 import { toSpriteAssetUrl } from '../../shared/spriteAssets';
+import type { PetId } from '../../shared/petTypes';
+import type { InteractionCommand } from '../../shared/companionTypes';
+import { getBillyAnimation } from './billyAnimations';
+import { deriveInteractionAnimation, isInteractionAnimationState } from './derivedAnimations';
 
 export type AppAnimationState =
+  | InteractionCommand
   | 'idle'
   | 'dance'
   | 'wave'
   | 'jump'
   | 'spin'
+  | 'happy'
   | 'sleepy'
   | 'reminder'
   | 'celebrate';
 
 export type BaseAnimationState = Extract<AppAnimationState, 'idle' | 'dance' | 'sleepy'>;
 export type ClickTrickAnimationState = Extract<AppAnimationState, 'wave' | 'jump' | 'spin'>;
+export type ReactionAnimationState = Extract<AppAnimationState, InteractionCommand | 'wave' | 'jump' | 'spin' | 'happy' | 'dance'>;
 export type PriorityAnimationState = Extract<AppAnimationState, 'reminder' | 'celebrate'>;
 
 export type SpriteAnimation = {
+  petId: PetId;
   appState: AppAnimationState;
   spriteState: string;
   spritesheet: string;
   spriteUrl: string;
   frameWidth: number;
   frameHeight: number;
+  pixelRatio?: number;
   frames: number;
   fps: number;
   columns: number;
@@ -29,6 +38,9 @@ export type SpriteAnimation = {
   loop: boolean;
   kind: 'loop' | 'oneshot';
   priority: number;
+  frameDurationsMs?: readonly number[];
+  sourceFrame?: number;
+  motion?: { keyframes: Keyframe[]; durationMs: number };
 };
 
 const spriteStateByAppState = {
@@ -37,10 +49,11 @@ const spriteStateByAppState = {
   wave: 'wave',
   jump: 'jump',
   spin: 'spin',
+  happy: 'happy',
   sleepy: 'sleepy',
   reminder: 'reminder_alert',
   celebrate: 'celebrate'
-} as const satisfies Record<AppAnimationState, keyof typeof metadata.animations>;
+} as const satisfies Record<Exclude<AppAnimationState, InteractionCommand>, keyof typeof metadata.animations>;
 
 export const animationPriority = {
   idle: 10,
@@ -49,6 +62,11 @@ export const animationPriority = {
   wave: 30,
   jump: 30,
   spin: 30,
+  happy: 30,
+  nuzzle: 30,
+  peek: 30,
+  scoot: 30,
+  boop: 30,
   celebrate: 40,
   reminder: 50
 } as const satisfies Record<AppAnimationState, number>;
@@ -60,6 +78,11 @@ export const PRELOAD_ANIMATION_STATES: AppAnimationState[] = [
   'wave',
   'jump',
   'spin',
+  'happy',
+  'nuzzle',
+  'peek',
+  'scoot',
+  'boop',
   'sleepy',
   'reminder',
   'celebrate'
@@ -75,15 +98,16 @@ for (const appState of PRELOAD_ANIMATION_STATES) {
   }
 }
 
-export function getAnimationDefinition(appState: AppAnimationState): SpriteAnimation | undefined {
-  return registry.get(appState);
+export function getAnimationDefinition(appState: AppAnimationState, petId: PetId = 'billu'): SpriteAnimation | undefined {
+  return petId === 'billy' ? getBillyAnimation(appState) : registry.get(appState);
 }
 
-export function getPreloadAnimations(): SpriteAnimation[] {
-  return PRELOAD_ANIMATION_STATES.map((state) => registry.get(state)).filter(isSpriteAnimation);
+export function getPreloadAnimations(petId: PetId = 'billu'): SpriteAnimation[] {
+  return PRELOAD_ANIMATION_STATES.map((state) => getAnimationDefinition(state, petId)).filter(isSpriteAnimation);
 }
 
-export function getFallbackAnimation(): SpriteAnimation | undefined {
+export function getFallbackAnimation(petId: PetId = 'billu'): SpriteAnimation | undefined {
+  if (petId === 'billy') return getBillyAnimation('idle');
   return registry.get('idle') ?? registry.values().next().value;
 }
 
@@ -100,6 +124,10 @@ export function isOneShotAnimation(animation: SpriteAnimation): boolean {
 }
 
 function normalizeAnimation(appState: AppAnimationState): SpriteAnimation | undefined {
+  if (isInteractionAnimationState(appState)) {
+    const idle = normalizeAnimation('idle');
+    return idle ? deriveInteractionAnimation(idle, appState, animationPriority[appState]) : undefined;
+  }
   const spriteState = spriteStateByAppState[appState];
   const source = metadata.animations[spriteState];
 
@@ -109,6 +137,7 @@ function normalizeAnimation(appState: AppAnimationState): SpriteAnimation | unde
 
   try {
     return {
+      petId: 'billu',
       appState,
       spriteState,
       spritesheet: source.spritesheet,

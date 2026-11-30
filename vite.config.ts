@@ -1,8 +1,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { getContentSecurityPolicy } from './src/shared/contentSecurityPolicy';
 
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ command }) => ({
+  plugins: [react(), {
+    name: 'billu-content-security-policy',
+    transformIndexHtml: () => [{
+      tag: 'meta',
+      attrs: { 'http-equiv': 'Content-Security-Policy', content: getContentSecurityPolicy(command === 'serve') },
+      injectTo: 'head-prepend'
+    }]
+  }],
   root: '.',
   base: './',
   server: {
@@ -14,4 +22,4 @@ export default defineConfig({
     outDir: 'dist/renderer',
     emptyOutDir: true
   }
-});
+}));

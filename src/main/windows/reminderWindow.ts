@@ -6,6 +6,8 @@ let reminderWindow: BrowserWindow | undefined;
 
 export function openReminderWindow(): BrowserWindow {
   if (reminderWindow && !reminderWindow.isDestroyed()) {
+    if (reminderWindow.isMinimized()) reminderWindow.restore();
+    reminderWindow.show();
     reminderWindow.focus();
     return reminderWindow;
   }

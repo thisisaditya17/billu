@@ -14,7 +14,7 @@ export function TimerCompletionAlert({ alert, onDismiss }: TimerCompletionAlertP
   }
 
   return (
-    <button className="timer-completion-alert" type="button" aria-live="assertive" onClick={onDismiss}>
+    <button className="timer-completion-alert" type="button" aria-live="polite" onClick={onDismiss} data-pet-interactive>
       {alert.text}
     </button>
   );

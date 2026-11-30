@@ -1,6 +1,6 @@
 import { app, BrowserWindow } from 'electron';
 import type { AppSettings } from '../shared/settingsTypes.js';
-import { clampPetWindowBounds, getPetWindowSizeForPetSize } from './petWindowBounds.js';
+import { clampPetWindowBounds, getPetWindowSizeForPetSize, resizePetWindowBounds } from './petWindowBounds.js';
 
 export function applyAppSettings(settings: AppSettings, petWindow?: BrowserWindow): void {
   applyLaunchAtLogin(settings.launchAtLogin);
@@ -13,21 +13,8 @@ export function applyAppSettings(settings: AppSettings, petWindow?: BrowserWindo
 }
 
 export function applyPetWindowSize(settings: AppSettings, petWindow: BrowserWindow): void {
-  const bounds = petWindow.getBounds();
-  const size = getPetWindowSize(settings);
-  const nextX = Math.round(bounds.x + bounds.width - size.width);
-  const nextY = Math.round(bounds.y + bounds.height - size.height);
-
   petWindow.setBounds(
-    clampPetWindowBounds(
-      {
-        x: nextX,
-        y: nextY,
-        width: size.width,
-        height: size.height
-      },
-      settings.petSize
-    )
+    clampPetWindowBounds(resizePetWindowBounds(petWindow.getBounds(), settings.petSize), settings.petSize)
   );
 }
 
@@ -36,7 +23,11 @@ export function getPetWindowSize(settings: AppSettings): { width: number; height
 }
 
 function applyLaunchAtLogin(openAtLogin: boolean): void {
+  // Development runs use Electron's shared executable, never the installed app.
+  // Registering it would change the user's login items whenever a control saves.
+  if (!app.isPackaged || !['darwin', 'win32'].includes(process.platform)) return;
   try {
+    if (app.getLoginItemSettings().openAtLogin === openAtLogin) return;
     app.setLoginItemSettings({
       openAtLogin,
       openAsHidden: false

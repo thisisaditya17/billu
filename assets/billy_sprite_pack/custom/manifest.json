@@ -1,0 +1,15 @@
+{
+  "formatVersion": 2,
+  "files": {
+    "source/peek.png": "7a1e1ddd84527edcdcf1acfbe948e1b927f1c592cc6339d5516a691319b67f30",
+    "spritesheets/peek_grid.png": "244ac215beb4e27e9db9379c12203a11404363a138002067ad032eff10ff9b84",
+    "source/boop.png": "8eae2bf36740f1ab61a9075b5ead6f651514b37c9827056805883513a2475f5e",
+    "spritesheets/boop_grid.png": "55b8e6c9e64af528f27c79f6ae5f52f20b79a62ab87c3e06b049011763f291c4",
+    "source/nuzzle.png": "dab5d25a5d3eec957678f69f20dc2ca6cd7212c5ac11ceb3ba6a6a1c3a01c16f",
+    "spritesheets/nuzzle_grid.png": "86c2f257acfd2ab2f2808a4b6ddc7b14bfa8140bea19145aef095b1e5162c60d",
+    "source/scoot.png": "8556bcedaf3a5cccc16889170715d710ba4a09fe1f809f267d8b126d5d0f9c76",
+    "spritesheets/scoot_grid.png": "c2d3cbcc0c18743dd011f1c804e6c4485af051cc13a6e9b911fd9746de867edd",
+    "metadata.json": "abffdb54011cf2e51b4eedf71681ed503ee5440f7ffc2d96e066a87f6d7ac960",
+    "import-config.json": "2d59ec07822ce194aed1af8ac6952dc2909dd8993993476771741e01ec617559"
+  }
+}

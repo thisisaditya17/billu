@@ -14,6 +14,16 @@ export function getPetWindowSizeForPetSize(petSize: number): Pick<Rectangle, 'wi
   };
 }
 
+/** Symmetric transparent padding grows around the cat, without moving its center. */
+export function resizePetWindowBounds(bounds: Rectangle, petSize: number): Rectangle {
+  const size = getPetWindowSizeForPetSize(petSize);
+  return {
+    ...size,
+    x: Math.round(bounds.x + (bounds.width - size.width) / 2),
+    y: Math.round(bounds.y + (bounds.height - size.height) / 2)
+  };
+}
+
 export function getDefaultPetWindowBounds(petSize: number): Rectangle {
   const metrics = getPetStageMetrics(petSize);
   const workArea = screen.getPrimaryDisplay().workArea;

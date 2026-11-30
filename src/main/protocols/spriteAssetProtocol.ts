@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   isSafeSpriteAssetPath,
+  BILLY_ASSET_HOST,
   SOUND_ASSET_HOST,
   SPRITE_ASSET_HOST,
   SPRITE_ASSET_SCHEME
@@ -35,17 +36,21 @@ export function registerSpriteAssetProtocol(): void {
 
     try {
       await fs.access(filePath);
-      const response = await net.fetch(pathToFileURL(filePath).toString());
+      const requestHeaders = new Headers();
+      const range = request.headers.get('Range');
+      if (range) requestHeaders.set('Range', range);
+      const response = await net.fetch(pathToFileURL(filePath).toString(), { headers: requestHeaders });
 
       if (isSoundAssetRequest(request.url)) {
+        // Chromium uses the file length and byte ranges to determine duration
+        // and seek. Keep the local response metadata alongside its body/status.
+        const headers = new Headers(response.headers);
+        headers.set('Access-Control-Allow-Origin', '*');
+        headers.set('Content-Type', 'audio/mpeg');
         return new Response(response.body, {
           status: response.status,
           statusText: response.statusText,
-          headers: {
-            'Access-Control-Allow-Origin': '*',
-            'Accept-Ranges': 'bytes',
-            'Content-Type': 'audio/mpeg'
-          }
+          headers
         });
       }
 
@@ -61,19 +66,26 @@ function isSoundAssetRequest(requestUrl: string): boolean {
 }
 
 function resolveSpriteAssetRequest(requestUrl: string): string | undefined {
-  const url = new URL(requestUrl);
-
-  if (url.hostname !== SPRITE_ASSET_HOST && url.hostname !== SOUND_ASSET_HOST) {
+  let url: URL;
+  let relativePath: string;
+  try {
+    url = new URL(requestUrl);
+    relativePath = decodeURIComponent(url.pathname.replace(/^\/+/, ''));
+  } catch {
     return undefined;
   }
 
-  const relativePath = decodeURIComponent(url.pathname.replace(/^\/+/, ''));
+  if (url.protocol !== `${SPRITE_ASSET_SCHEME}:` || url.username || url.password || url.port ||
+      ![SPRITE_ASSET_HOST, BILLY_ASSET_HOST, SOUND_ASSET_HOST].includes(url.hostname)) {
+    return undefined;
+  }
 
   if (!isSafeSpriteAssetPath(relativePath)) {
     return undefined;
   }
 
-  const assetRoot = url.hostname === SOUND_ASSET_HOST ? getSoundsPath() : getSpritePackPath();
+  const assetRoot = url.hostname === SOUND_ASSET_HOST ? getSoundsPath() :
+    getSpritePackPath(url.hostname === BILLY_ASSET_HOST ? 'billy' : 'billu');
   const resolvedPath = path.normalize(path.join(assetRoot, relativePath));
   const rootWithSeparator = `${path.normalize(assetRoot)}${path.sep}`;
 

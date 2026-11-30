@@ -1,0 +1,230 @@
+{
+  "source": "assets/billy_sprite_pack/source.gif",
+  "sourceSha256": "bacf0e003136799a1b65f67ddb00790ba65983fe5310d06d1c5c54b274cc295f",
+  "process": "Native source GIF frame extraction only; integer 2x nearest-neighbour enlargement; no redraw, filtering, or distortion.",
+  "cellSize": 256,
+  "scale": 2,
+  "neutralFrame": 4,
+  "templateSize": [
+    1024,
+    1024
+  ],
+  "contactSheetSize": [
+    1024,
+    512
+  ],
+  "nativePlacementAt2x": [
+    12,
+    22
+  ],
+  "metricDefinitions": {
+    "interior": "Opaque native pixels with every RGB channel >=185.",
+    "dark": "Opaque native pixels with every RGB channel <=110."
+  },
+  "width": 116,
+  "height": 106,
+  "frames": [
+    0,
+    4,
+    8,
+    11,
+    15,
+    18,
+    23,
+    27
+  ],
+  "neutralInterior": {
+    "count": 4311,
+    "meanRGB": [
+      206.87,
+      219.08,
+      232.72
+    ],
+    "medianRGB": [
+      208,
+      215,
+      234
+    ]
+  },
+  "neutralDark": {
+    "count": 1144,
+    "meanRGB": [
+      44.75,
+      35.84,
+      55.83
+    ],
+    "medianRGB": [
+      43,
+      32,
+      54
+    ]
+  },
+  "neutralCommonColors": [
+    {
+      "rgb": [
+        208,
+        214,
+        234
+      ],
+      "count": 1631
+    },
+    {
+      "rgb": [
+        209,
+        228,
+        237
+      ],
+      "count": 1624
+    },
+    {
+      "rgb": [
+        201,
+        215,
+        225
+      ],
+      "count": 770
+    },
+    {
+      "rgb": [
+        22,
+        20,
+        35
+      ],
+      "count": 255
+    },
+    {
+      "rgb": [
+        44,
+        37,
+        56
+      ],
+      "count": 174
+    },
+    {
+      "rgb": [
+        198,
+        225,
+        239
+      ],
+      "count": 87
+    },
+    {
+      "rgb": [
+        24,
+        27,
+        89
+      ],
+      "count": 80
+    },
+    {
+      "rgb": [
+        41,
+        118,
+        53
+      ],
+      "count": 72
+    },
+    {
+      "rgb": [
+        222,
+        112,
+        39
+      ],
+      "count": 71
+    },
+    {
+      "rgb": [
+        210,
+        194,
+        83
+      ],
+      "count": 71
+    },
+    {
+      "rgb": [
+        211,
+        201,
+        219
+      ],
+      "count": 67
+    },
+    {
+      "rgb": [
+        68,
+        210,
+        244
+      ],
+      "count": 66
+    }
+  ],
+  "nativeBounds": {
+    "0": {
+      "x": 0,
+      "y": 13,
+      "width": 104,
+      "height": 86
+    },
+    "4": {
+      "x": 11,
+      "y": 10,
+      "width": 95,
+      "height": 89
+    },
+    "8": {
+      "x": 12,
+      "y": 15,
+      "width": 104,
+      "height": 84
+    },
+    "11": {
+      "x": 11,
+      "y": 10,
+      "width": 97,
+      "height": 89
+    },
+    "15": {
+      "x": 0,
+      "y": 13,
+      "width": 107,
+      "height": 86
+    },
+    "18": {
+      "x": 11,
+      "y": 10,
+      "width": 97,
+      "height": 89
+    },
+    "23": {
+      "x": 12,
+      "y": 12,
+      "width": 103,
+      "height": 87
+    },
+    "27": {
+      "x": 0,
+      "y": 12,
+      "width": 106,
+      "height": 87
+    }
+  },
+  "files": [
+    "original-frame-00-native.png",
+    "original-frame-00-2x.png",
+    "original-frame-04-native.png",
+    "original-frame-04-2x.png",
+    "original-frame-08-native.png",
+    "original-frame-08-2x.png",
+    "original-frame-11-native.png",
+    "original-frame-11-2x.png",
+    "original-frame-15-native.png",
+    "original-frame-15-2x.png",
+    "original-frame-18-native.png",
+    "original-frame-18-2x.png",
+    "original-frame-23-native.png",
+    "original-frame-23-2x.png",
+    "original-frame-27-native.png",
+    "original-frame-27-2x.png",
+    "original-poses-4x2.png",
+    "original-neutral-edit-template-4x4.png"
+  ]
+}

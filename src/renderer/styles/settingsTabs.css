@@ -1,0 +1,84 @@
+/* Playful Settings navigation: one colour per section, a wiggling bubble tab and the cat peeking over the tray.
+   Rules start with :root so they win over the older settings styles, which load after this file. */
+
+[data-tone="appearance"] { --tone-accent: #8a5cc4; --tone-pastel: #ece0fb; --tone-tint: #f7f1ff; --tone-border: #dcc8f5; --tone-glow: rgb(196 160 240 / 34%); }
+[data-tone="companion"] { --tone-accent: #d4588c; --tone-pastel: #fde1ec; --tone-tint: #fff3f7; --tone-border: #f6c9db; --tone-glow: rgb(250 170 200 / 34%); }
+[data-tone="days"] { --tone-accent: #d9714a; --tone-pastel: #fde3d5; --tone-tint: #fff5ef; --tone-border: #f6cfb9; --tone-glow: rgb(252 190 150 / 36%); }
+[data-tone="focus"] { --tone-accent: #2f9a82; --tone-pastel: #d6f3ea; --tone-tint: #f0faf6; --tone-border: #bfe6d9; --tone-glow: rgb(140 220 190 / 32%); }
+[data-tone="app"] { --tone-accent: #4a86d0; --tone-pastel: #dceafc; --tone-tint: #f1f6ff; --tone-border: #c7dbf5; --tone-glow: rgb(150 190 245 / 34%); }
+[data-tone] { --tone-on-accent: #fff; --tone-shadow: rgb(76 54 102 / 14%); }
+
+:root[data-theme="dark"] [data-tone="appearance"] { --tone-accent: #c8a2ef; --tone-pastel: rgb(200 162 239 / 16%); --tone-tint: rgb(64 46 88 / 82%); --tone-border: rgb(200 162 239 / 30%); --tone-glow: rgb(150 100 210 / 30%); }
+:root[data-theme="dark"] [data-tone="companion"] { --tone-accent: #f29bbf; --tone-pastel: rgb(242 155 191 / 16%); --tone-tint: rgb(78 42 64 / 82%); --tone-border: rgb(242 155 191 / 30%); --tone-glow: rgb(210 90 140 / 28%); }
+:root[data-theme="dark"] [data-tone="days"] { --tone-accent: #f4a985; --tone-pastel: rgb(244 169 133 / 16%); --tone-tint: rgb(78 50 42 / 82%); --tone-border: rgb(244 169 133 / 30%); --tone-glow: rgb(220 120 80 / 26%); }
+:root[data-theme="dark"] [data-tone="focus"] { --tone-accent: #7fd6bd; --tone-pastel: rgb(127 214 189 / 15%); --tone-tint: rgb(36 64 60 / 82%); --tone-border: rgb(127 214 189 / 28%); --tone-glow: rgb(60 170 140 / 24%); }
+:root[data-theme="dark"] [data-tone="app"] { --tone-accent: #93bdf2; --tone-pastel: rgb(147 189 242 / 15%); --tone-tint: rgb(38 52 80 / 82%); --tone-border: rgb(147 189 242 / 28%); --tone-glow: rgb(80 130 210 / 26%); }
+:root[data-theme="dark"] [data-tone] { --tone-on-accent: #241a2f; --tone-shadow: rgb(0 0 0 / 28%); }
+
+/* A soft glow in the section's colour behind everything. */
+:root .settings-window[data-tone] { position: relative; isolation: isolate; accent-color: var(--tone-accent); }
+:root .settings-window[data-tone]::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 88% 4%, var(--tone-glow), transparent 46%);
+}
+:root .settings-window[data-tone] .settings-panel {
+  background: var(--tone-tint); border-color: var(--tone-border); border-radius: 16px;
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+:root .settings-window[data-tone] input[type="checkbox"], :root .settings-window[data-tone] input[type="range"] { accent-color: var(--tone-accent); }
+:root .settings-window[data-tone] .settings-header h1 { font-size: 22px; }
+:root .settings-window[data-tone] .settings-header p { color: var(--tone-accent); font-weight: 650; }
+
+.settings-hero { display: flex; flex-direction: column; gap: 12px; }
+.settings-hero .settings-header { padding-right: 84px; min-height: 50px; }
+.settings-tray { position: relative; }
+.settings-tray .settings-peek { right: 4px; }
+
+/* The cat's real thumbnail, clipped at the tray's top edge so it looks like it's peeking over. */
+.settings-peek { position: absolute; right: 14px; bottom: 100%; width: 76px; height: 50px; overflow: hidden; }
+.settings-peek img { display: block; width: 76px; height: 76px; object-fit: contain; animation: settings-peek-up 520ms cubic-bezier(.3, 1.5, .5, 1) both; transition: translate 180ms ease; }
+.settings-peek[data-pet="billy"] img { margin-top: -12px; }
+.settings-peek:hover img { translate: 0 -4px; }
+
+:root .settings-tabs {
+  position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0;
+  margin-inline: -10px; padding: 10px 2px 6px; border-radius: 18px; background: rgb(255 255 255 / 66%);
+  border: 1px solid rgb(108 78 140 / 12%); box-shadow: 0 8px 22px rgb(76 54 102 / 10%);
+}
+:root .settings-tabs button {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 2px 0 0;
+  border: 0; border-radius: 12px; background: transparent; box-shadow: none; color: #725b8f; font: inherit; cursor: pointer;
+}
+:root .settings-tabs button[aria-selected="true"] { background: transparent; box-shadow: none; color: var(--tone-accent); }
+:root .settings-tabs button:focus-visible { outline: none; }
+:root .settings-tabs button:focus-visible .settings-tab-bubble { outline: 2px solid var(--tone-accent); outline-offset: 3px; }
+
+.settings-tab-bubble {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 15px;
+  background: var(--tone-pastel); color: var(--tone-accent);
+  transition: background-color 200ms ease, color 200ms ease, translate 220ms cubic-bezier(.3, 1.6, .5, 1), scale 220ms cubic-bezier(.3, 1.6, .5, 1), box-shadow 200ms ease;
+}
+.settings-tab-bubble svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.settings-tabs button[data-tone="companion"] .settings-tab-bubble svg { fill: currentColor; stroke-width: 1.4; }
+.settings-tabs button:hover .settings-tab-bubble { translate: 0 -2px; }
+.settings-tabs button[aria-selected="true"] .settings-tab-bubble {
+  background: var(--tone-accent); color: var(--tone-on-accent); translate: 0 -3px; scale: 1.08;
+  box-shadow: 0 0 0 3px var(--tone-pastel), 0 7px 14px var(--tone-shadow);
+  animation: settings-wiggle 560ms ease-in-out;
+}
+
+.settings-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 650; letter-spacing: -.1px; }
+.settings-tabs button[aria-selected="true"] .settings-tab-label { font-weight: 750; }
+.settings-tab-paw { width: 13px; height: 10px; fill: var(--tone-accent); opacity: 0; scale: .4; transition: opacity 160ms ease, scale 240ms cubic-bezier(.3, 1.8, .5, 1); }
+.settings-tabs button[aria-selected="true"] .settings-tab-paw { opacity: 1; scale: 1; }
+
+@keyframes settings-wiggle { 0%, 100% { rotate: 0deg; } 20% { rotate: -10deg; } 45% { rotate: 8deg; } 70% { rotate: -4deg; } }
+@keyframes settings-peek-up { from { translate: 0 75%; } 65% { translate: 0 -5%; } to { translate: 0 0; } }
+
+:root[data-theme="dark"] .settings-tabs { background: rgb(50 38 66 / 72%); border-color: rgb(235 218 255 / 12%); box-shadow: 0 8px 22px rgb(0 0 0 / 22%); }
+:root[data-theme="dark"] .settings-tabs button { color: #d6c4ec; }
+:root[data-theme="dark"] .settings-tabs button[aria-selected="true"] { background: transparent; color: var(--tone-accent); }
+
+/* Calm version: colours still change, nothing wiggles or pops. */
+[data-reduced-motion="true"] .settings-tab-bubble, [data-reduced-motion="true"] .settings-peek img, [data-reduced-motion="true"] .settings-tab-paw { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .settings-tab-bubble, .settings-peek img, .settings-tab-paw { animation: none; } }

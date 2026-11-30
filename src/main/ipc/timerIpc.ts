@@ -1,12 +1,14 @@
-import { BrowserWindow, ipcMain } from 'electron';
+import { BrowserWindow, dialog, ipcMain } from 'electron';
 import {
-  TIMER_COMMAND_CHANNEL,
   TIMER_LOAD_STATE_CHANNEL,
   TIMER_SAVE_STATE_CHANNEL,
-  TIMER_STATE_CHANGED_CHANNEL,
+  TIMER_PERFORM_COMMAND_CHANNEL,
+  TIMER_CONSUME_COMPLETION_CHANNEL,
   TIMER_STATUS_CHANGED_CHANNEL
 } from '../../shared/ipcChannels.js';
-import { getPersistedTimerState, setPersistedTimerState } from '../store.js';
+import { getPersistedTimerState } from '../store.js';
+import { isTimerCompletion, isTimerRuntime } from '../../shared/timerState.js';
+import { consumeTimerCompletion, executeTimerCommand, initializeTimerDeadline, persistAndBroadcastTimer, reconcileTimerDeadline } from '../timerDeadline.js';
 import {
   TIMER_DURATION_LIMITS_MINUTES,
   type PersistedTimerState,
@@ -15,6 +17,7 @@ import {
 } from '../../shared/timerTypes.js';
 
 const TIMER_COMMANDS = new Set<TimerCommand>(['startFocus', 'pause', 'resume', 'stop', 'skip']);
+let failureDialogOpen = false;
 
 let menuStatus: TimerMenuStatus = {
   mode: 'idle',
@@ -31,6 +34,17 @@ type TimerIpcOptions = {
 };
 
 export function registerTimerIpc(options: TimerIpcOptions): void {
+  initializeTimerDeadline();
+  ipcMain.handle(TIMER_PERFORM_COMMAND_CHANNEL, (event, command: unknown, ...args: unknown[]) => {
+    validatePetWindowSender(event.sender, options.getPetWindow);
+    if (args.length || typeof command !== 'string' || !TIMER_COMMANDS.has(command as TimerCommand)) throw new Error('Invalid timer command');
+    executeTimerCommand(command as TimerCommand);
+  });
+  ipcMain.handle(TIMER_CONSUME_COMPLETION_CHANNEL, (event, ...args: unknown[]) => {
+    validatePetWindowSender(event.sender, options.getPetWindow);
+    if (args.length) throw new Error('Timer completion does not accept arguments');
+    return consumeTimerCompletion();
+  });
   ipcMain.handle(TIMER_LOAD_STATE_CHANNEL, (event, ...args: unknown[]) => {
     validateTimerStateSender(event.sender, options);
 
@@ -38,7 +52,7 @@ export function registerTimerIpc(options: TimerIpcOptions): void {
       throw new Error('timer:load-state does not accept arguments');
     }
 
-    return getPersistedTimerState();
+    return reconcileTimerDeadline();
   });
 
   ipcMain.handle(TIMER_SAVE_STATE_CHANNEL, (event, state: unknown, ...args: unknown[]) => {
@@ -48,8 +62,8 @@ export function registerTimerIpc(options: TimerIpcOptions): void {
       throw new Error('Invalid persisted timer state');
     }
 
-    setPersistedTimerState(state);
-    broadcastTimerStateChanged(state);
+    // Settings windows may have an older countdown snapshot; only the main process owns runtime.
+    persistAndBroadcastTimer({ ...getPersistedTimerState(), settings: state.settings, preferences: state.preferences });
   });
 
   ipcMain.handle(TIMER_STATUS_CHANGED_CHANNEL, (event, status: unknown, ...args: unknown[]) => {
@@ -73,7 +87,16 @@ function validateTimerStateSender(sender: Electron.WebContents, options: TimerIp
 }
 
 export function getTimerMenuStatus(): TimerMenuStatus {
-  return menuStatus;
+  const { runtime, settings } = getPersistedTimerState();
+  const focusDurationSeconds = settings.focusDurationSeconds;
+  if (!runtime) return { ...menuStatus, mode: 'idle', isRunning: false, canStartFocus: true, canPause: false, canResume: false, canStop: false, focusDurationSeconds };
+  const isRunning = runtime.deadlineMs !== undefined;
+  const remainingSeconds = runtime.deadlineMs === undefined
+    ? runtime.remainingSeconds : Math.max(0, Math.ceil((runtime.deadlineMs - Date.now()) / 1000));
+  return {
+    mode: isRunning ? runtime.mode : 'paused', isRunning, canStartFocus: false, canPause: isRunning, canResume: !isRunning, canStop: true,
+    session: runtime.mode, remainingSeconds, focusDurationSeconds
+  };
 }
 
 export function sendTimerCommand(window: BrowserWindow, command: TimerCommand): void {
@@ -81,7 +104,19 @@ export function sendTimerCommand(window: BrowserWindow, command: TimerCommand): 
     throw new Error(`Unsupported timer command: ${command}`);
   }
 
-  window.webContents.send(TIMER_COMMAND_CHANNEL, command);
+  if (window.isDestroyed()) return;
+  try { executeTimerCommand(command); }
+  catch {
+    // Native menu callbacks have no rejected IPC promise to contain disk errors.
+    // Keep the last persisted timer and let the user retry without crashing the app.
+    if (failureDialogOpen || window.isDestroyed()) return;
+    failureDialogOpen = true;
+    try {
+      void dialog.showMessageBox(window, { type: 'error', title: 'Timer', message: 'Could not update the timer.',
+        detail: 'Please try that action again.', buttons: ['OK'] })
+        .catch(() => undefined).finally(() => { failureDialogOpen = false; });
+    } catch { failureDialogOpen = false; }
+  }
 }
 
 function validatePetWindowSender(
@@ -141,7 +176,9 @@ function isPersistedTimerState(value: unknown): value is PersistedTimerState {
     typeof state.settings?.longBreakInterval === 'number' &&
     Number.isInteger(state.settings.longBreakInterval) &&
     state.settings.longBreakInterval > 0 &&
-    state.settings.longBreakInterval <= 12
+    state.settings.longBreakInterval <= 12 &&
+    (state.runtime === undefined || isTimerRuntime(state.runtime)) &&
+    (state.pendingCompletion === undefined || isTimerCompletion(state.pendingCompletion))
   );
 }
 
@@ -168,12 +205,4 @@ function isDurationWithinMinutes(value: unknown, minMinutes: number, maxMinutes:
     value >= minMinutes * 60 &&
     value <= maxMinutes * 60
   );
-}
-
-function broadcastTimerStateChanged(state: PersistedTimerState): void {
-  for (const window of BrowserWindow.getAllWindows()) {
-    if (!window.isDestroyed()) {
-      window.webContents.send(TIMER_STATE_CHANGED_CHANNEL, state);
-    }
-  }
 }

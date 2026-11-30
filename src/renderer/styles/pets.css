@@ -1,0 +1,34 @@
+.cat-picker {
+  --cat-text: #4b3566;
+  --cat-muted: #725b8f;
+  --cat-card: #fffafd;
+  --cat-selected: #f0e5fc;
+  --cat-accent: #7952a1;
+  --cat-border: rgb(108 78 140 / 20%);
+  border: 0;
+  padding: 0 0 16px;
+  margin: 0;
+  min-width: 0;
+  border-bottom: 1px solid var(--cat-border);
+}
+.cat-picker legend { color: var(--cat-text); font-size: 13px; font-weight: 700; padding: 0; margin-bottom: 12px; }
+.cat-picker-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.cat-card { position: relative; display: flex; flex-direction: column; align-items: center; border: 1px solid var(--cat-border); border-radius: 12px; padding: 12px 10px; cursor: pointer; color: var(--cat-text); background: var(--cat-card); transition: border-color 150ms, background-color 150ms; }
+.cat-card:hover { border-color: var(--cat-accent); }
+.cat-card[data-selected="true"] { background: var(--cat-selected); border-color: var(--cat-accent); box-shadow: inset 0 0 0 1px var(--cat-accent); }
+.cat-card:has(input:focus-visible) { outline: 2px solid var(--cat-accent); outline-offset: 3px; }
+.cat-card input { position: absolute; top: 10px; right: 10px; width: 15px; height: 15px; margin: 0; accent-color: var(--cat-accent); }
+.cat-card input:focus-visible { outline: none; }
+.cat-card-art { display: flex; align-items: center; justify-content: center; width: 112px; max-width: 100%; height: 104px; margin-bottom: 5px; }
+.cat-card-art img { width: 96px; height: 96px; max-width: 100%; object-fit: contain; }
+.cat-preview-fallback { font-size: 11px; color: var(--cat-muted); text-align: center; }
+.cat-card-title { font-size: 15px; font-weight: 750; }
+.cat-card-description { color: var(--cat-muted); font-size: 11px; line-height: 1.45; text-align: center; margin: 5px 0 10px; min-height: 32px; }
+.cat-card-selection { color: var(--cat-accent); font-size: 10px; font-weight: 750; margin-top: auto; }
+.cat-picker:disabled .cat-card { cursor: default; opacity: .7; }
+.cat-picker-error, .settings-save-error { color: #a33455; font-size: 12px; line-height: 1.45; margin: 10px 0 0; }
+.cat-picker-status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.settings-load-message { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+:root[data-theme="dark"] .cat-picker { --cat-text: #fff8ff; --cat-muted: #d4c0e7; --cat-card: #2b2138; --cat-selected: #4a335f; --cat-accent: #c59be8; --cat-border: rgb(235 218 255 / 24%); }
+:root[data-theme="dark"] .cat-picker-error, :root[data-theme="dark"] .settings-save-error { color: #ffaac0; }
+@media (prefers-reduced-motion: reduce) { .cat-card { transition: none; } }

@@ -6,9 +6,17 @@ Billu is a tiny macOS desktop companion built with Electron, React, TypeScript, 
 
 - Floating transparent always-on-top pet window
 - Smooth Billu sprite animations from the supplied sprite pack
-- Hover dance, click tricks, reminders, a customizable focus timer, and speech bubbles
-- Native macOS notifications and optional reminder/timer sounds
-- Settings for size, animation speed, idle behavior, notifications, launch at login, theme, and always-on-top
+- Choose Billu or Billy in Settings → Look, with a remembered selection and distinct tricks
+- Nuzzles, peeks, scoots, and boops through Play, click surprises, and keyboard shortcuts
+- Billy's cheek rub, peekaboo, playful pounce, and paw wave play actual generated frame drawings
+- Retina-ready Billy textures with source-preserving scaling and original GIF timing
+- Brief hover dances, deliberate click/drag handling, petting, and a Play menu with short routines
+- Daily hello, optional local personalization, manual naps, and an optional bedtime schedule
+- Focus-aware resting and a focus timer that survives hiding, sleep, and app restart
+- Gentle reminders with Done, Snooze 5 min, and a persistent Pending list
+- Native macOS notifications and brief optional reminder/timer sounds
+- Four settings tabs, reduced motion, keyboard actions, and a menu bar icon with Show Billu
+- Event-driven window placement and sprite playback that pauses while hidden
 
 ## Assets
 
@@ -27,6 +35,14 @@ resources/assets/billu_sprite_pack/
 ```
 
 Renderer code loads sprite assets through `billu-asset://sprite-pack/...`, so the app has no runtime dependency on the original video or absolute local paths.
+
+Billy's supplied GIF and decoded sprite sheet live in `assets/billy_sprite_pack/`,
+packaged at `resources/assets/billy_sprite_pack/` and loaded through
+`billu-asset://billy-pack/...`. His original resting artwork and dance retain their
+appearance and timing. Custom interactions in `assets/billy_sprite_pack/custom/`
+use frame-by-frame drawings generated from an original-only reference template. Billu's
+supplied sprite pack remains unchanged. See [Billy's asset notes](assets/billy_sprite_pack/README.md) for the
+source and reproducible preparation script. Both cats work offline.
 
 Bundled sounds live at:
 
@@ -54,8 +70,17 @@ Validate:
 
 ```sh
 npm run lint
+npm test
 npm run build
 ```
+
+Run the Electron integration checks using temporary preferences:
+
+```sh
+npm run test:desktop
+```
+
+This opens an isolated Billu instance, checks native window and renderer behavior, and saves screenshots and results under `.artifacts/desktop-smoke/`. It does not use your saved Billu preferences or change launch-at-login settings. The implementation roadmap is in [docs/improvement-roadmap.md](docs/improvement-roadmap.md).
 
 ## Build the macOS DMG
 
@@ -69,11 +94,23 @@ The packaging command builds Apple Silicon and Intel DMGs when the local machine
 release/
 ```
 
+## Release an update
+
+Installed copies of Billu update themselves from this repository's GitHub Releases. To ship a new version:
+
+```sh
+npm run release -- 0.1.3 "What's new, in a few words" --publish
+```
+
+This bumps the version, builds signed DMGs and update zips for both chips, writes `billu-update.json`, and creates the `v0.1.3` GitHub release (it needs `gh` signed in with push access to the repository). Leave off `--publish` to build only; the script then prints the publish command. The headline appears in Billu's speech bubble when the update is ready.
+
+Billu uses its own small updater rather than Electron's built-in one, because that one requires a paid Apple Developer ID. To test the whole download-verify-swap cycle locally without publishing anything, run `npm run build && node --import tsx scripts/update-qa.ts`.
+
 ## Install Billu on a Mac
 
 1. Open the correct DMG from `release/`:
-   - `Billu-0.1.1-arm64.dmg` for Apple Silicon Macs.
-   - `Billu-0.1.1-x64.dmg` for Intel Macs.
+   - `Billu-0.2.0-arm64.dmg` for Apple Silicon Macs.
+   - `Billu-0.2.0-x64.dmg` for Intel Macs.
 2. Drag `Billu` into `Applications`.
 3. Open `Applications`, then open `Billu`.
 4. If macOS warns that the app is from an unidentified developer, right-click `Billu`, choose `Open`, then confirm.
@@ -85,7 +122,7 @@ For a friendly walkthrough of installing and using Billu, see [docs/user-guide.m
 - App name: `Billu`
 - Bundle identifier: `com.billu.desktop`
 - App icon: `build/icon.icns`, derived from the supplied Billu thumbnail and stored outside the sprite pack
-- Signing/notarization is not configured yet, so local builds are unsigned
+- Builds are ad-hoc signed (free, no Apple account); they are not notarized, so the first launch needs right-click → Open
 
 ## Release QA
 

@@ -9,7 +9,6 @@ export type AudioHandle = {
 
 type PlayAudioOptions = {
   durationMs?: number;
-  loop?: boolean;
 };
 
 const audioUrls = {
@@ -59,9 +58,9 @@ class AudioService {
         }
 
         audio = new Audio(audioUrl);
-        audio.loop = Boolean(options.loop);
+        audio.loop = false;
         audio.preload = 'auto';
-        audio.volume = 1;
+        audio.volume = 0.55;
         this.activeAudio.add(audio);
         audio.addEventListener('ended', stop, { once: true });
 

@@ -8,9 +8,8 @@ import {
   type TimerMode,
   type TimerSettings
 } from '../../shared/timerTypes';
-import { loadPersistedTimerState, savePersistedTimerState, updateTimerMenuStatus } from '../store/appStore';
-
-const ENABLE_LONG_BREAKS = false;
+import { timerRemainingSeconds } from '../../shared/timerState';
+import { savePersistedTimerState, updateTimerMenuStatus } from '../store/appStore';
 
 export type TimerSnapshot = {
   mode: TimerMode;
@@ -26,33 +25,36 @@ export type TimerSnapshot = {
 
 export type TimerEvent =
   | { type: 'focusStarted' }
-  | { type: 'focusCompleted'; completedFocusSessions: number; nextBreakMode: Extract<ActiveTimerMode, 'shortBreak' | 'longBreak'> }
-  | { type: 'breakCompleted'; completedBreakMode: Extract<ActiveTimerMode, 'shortBreak' | 'longBreak'> }
+  | { type: 'focusCompleted'; completedFocusSessions: number; nextBreakMode: 'shortBreak' | 'longBreak' }
+  | { type: 'breakCompleted'; completedBreakMode: 'shortBreak' | 'longBreak' }
   | { type: 'timerStopped' };
 
 type TimerListener = () => void;
 type TimerEventListener = (event: TimerEvent) => void;
 
-class TimerService {
-  private deadlineMs = 0;
+export class TimerService {
   private eventListeners = new Set<TimerEventListener>();
   private initialized?: Promise<void>;
   private listeners = new Set<TimerListener>();
-  private pausedMode?: ActiveTimerMode;
-  private persistedState: PersistedTimerState = DEFAULT_PERSISTED_TIMER_STATE;
-  private snapshot: TimerSnapshot = createInitialSnapshot(DEFAULT_PERSISTED_TIMER_STATE);
+  private persistedState = DEFAULT_PERSISTED_TIMER_STATE;
+  private snapshot = createSnapshot(DEFAULT_PERSISTED_TIMER_STATE, 0);
   private tickerId?: number;
-  private unsubscribeTimerStateChanged?: () => void;
+  private unsubscribers: (() => void)[] = [];
+  private lastMenuStatus?: string;
+  private consumingCompletion = false;
+  private visible = false;
+  private generation = 0;
 
-  getSnapshot(): TimerSnapshot {
-    return this.snapshot;
-  }
+  getSnapshot(): TimerSnapshot { return this.snapshot; }
 
   initialize(): Promise<void> {
     if (!this.initialized) {
-      this.initialized = this.loadPersistedState();
+      const generation = this.generation;
+      this.initialized = this.load().catch((error: unknown) => {
+        if (generation === this.generation) this.dispose();
+        throw error;
+      });
     }
-
     return this.initialized;
   }
 
@@ -66,294 +68,158 @@ class TimerService {
     return () => this.eventListeners.delete(listener);
   }
 
-  handleCommand(command: TimerCommand): void {
-    void this.initialize().then(() => this.applyCommand(command));
+  async handleCommand(command: TimerCommand): Promise<boolean> {
+    try {
+      await this.initialize();
+      await window.billu.performTimerCommand(command);
+      return true;
+    } catch { return false; }
   }
 
-  async updateSettings(nextSettings: TimerSettings): Promise<void> {
+  startFocus(): Promise<boolean> { return this.handleCommand('startFocus'); }
+  pause(): Promise<boolean> { return this.handleCommand('pause'); }
+  resume(): Promise<boolean> { return this.handleCommand('resume'); }
+  stop(): Promise<boolean> { return this.handleCommand('stop'); }
+  skip(): Promise<boolean> { return this.handleCommand('skip'); }
+
+  async updateSettings(settings: TimerSettings): Promise<void> {
     await this.initialize();
-
-    this.persistedState = {
-      ...this.persistedState,
-      settings: normalizeTimerSettings(nextSettings)
-    };
-
-    this.applyPersistedState(this.persistedState);
-    void savePersistedTimerState(this.persistedState);
+    await savePersistedTimerState({ ...this.persistedState, settings: normalizeTimerSettings(settings) });
   }
 
-  private applyCommand(command: TimerCommand): void {
-    if (command === 'startFocus') {
-      this.startFocus();
-    } else if (command === 'pause') {
-      this.pause();
-    } else if (command === 'resume') {
-      this.resume();
-    } else if (command === 'stop') {
-      this.stop();
-    } else if (command === 'skip') {
-      this.skip();
+  private async load(): Promise<void> {
+    const generation = this.generation;
+    let receivedState = false;
+    let receivedLifecycle = false;
+    this.unsubscribers.push(window.billu.onTimerStateChanged((state) => {
+      receivedState = true;
+      this.applyState(state, true);
+    }));
+    if (isPetRenderer()) {
+      this.unsubscribers.push(window.billu.onPetLifecycleChanged((lifecycle) => {
+        receivedLifecycle = true;
+        this.visible = lifecycle.visible && !lifecycle.suspended;
+        this.refreshSnapshot();
+        if (this.visible && this.persistedState.pendingCompletion) void this.consumeCompletion();
+      }));
+      const lifecycle = await window.billu.getPetLifecycle();
+      if (generation !== this.generation) return;
+      if (!receivedLifecycle) this.visible = lifecycle.visible && !lifecycle.suspended;
+    }
+    const state = await window.billu.loadTimerState();
+    if (generation !== this.generation) return;
+    if (!receivedState) this.applyState(state, false);
+    else {
+      this.refreshSnapshot();
+      if (this.visible && this.persistedState.pendingCompletion) void this.consumeCompletion();
     }
   }
 
-  startFocus(): void {
-    this.startSession('focus', this.snapshot.settings.focusDurationSeconds);
-    this.emitEvent({ type: 'focusStarted' });
+  private applyState(state: PersistedTimerState, announceStart: boolean): void {
+    const previous = this.persistedState.runtime;
+    this.persistedState = state;
+    this.refreshSnapshot();
+    if (announceStart && !previous && state.runtime?.mode === 'focus') this.emitEvent({ type: 'focusStarted' });
+    if (state.pendingCompletion && this.visible && isPetRenderer()) void this.consumeCompletion();
   }
 
-  pause(): void {
-    if (!this.snapshot.isRunning || !this.snapshot.activeMode) {
-      return;
+  private async consumeCompletion(): Promise<void> {
+    if (this.consumingCompletion) return;
+    this.consumingCompletion = true;
+    const generation = this.generation;
+    const pendingId = this.persistedState.pendingCompletion?.id;
+    let consumed = false;
+    try {
+      // The main process persists acknowledgement before returning, so reload cannot replay a completion.
+      const completion = await window.billu.consumeTimerCompletion();
+      if (generation !== this.generation) return;
+      consumed = true;
+      if (completion?.completedMode === 'focus') {
+        this.emitEvent({ type: 'focusCompleted', completedFocusSessions: this.persistedState.completedFocusSessions, nextBreakMode: 'shortBreak' });
+      } else if (completion) {
+        this.emitEvent({ type: 'breakCompleted', completedBreakMode: completion.completedMode });
+      }
+    } catch { /* A failed claim leaves the persisted completion available for recovery. */ }
+    finally {
+      if (generation === this.generation) {
+        this.consumingCompletion = false;
+        // A second deadline can arrive while the first acknowledgement is in flight.
+        if (consumed && this.visible && this.persistedState.pendingCompletion && this.persistedState.pendingCompletion.id !== pendingId) void this.consumeCompletion();
+      }
     }
+  }
 
-    this.pausedMode = this.snapshot.activeMode;
+  private refreshSnapshot(): void {
     this.stopTicker();
-    this.setSnapshot({
-      mode: 'paused',
-      activeMode: this.pausedMode,
-      isRunning: false,
-      remainingSeconds: this.getRemainingSeconds()
-    });
-  }
-
-  resume(): void {
-    if (this.snapshot.mode !== 'paused' || !this.pausedMode) {
-      return;
+    const next = createSnapshot(this.persistedState, this.snapshot.revision);
+    if (!sameSnapshot(this.snapshot, next)) {
+      this.snapshot = { ...next, revision: this.snapshot.revision + 1 };
+      this.emit();
     }
-
-    this.startSession(this.pausedMode, this.snapshot.remainingSeconds);
-  }
-
-  stop(): void {
-    this.stopTicker();
-    this.pausedMode = undefined;
-    this.setSnapshot({
-      mode: 'idle',
-      activeMode: undefined,
-      isRunning: false,
-      remainingSeconds: this.snapshot.settings.focusDurationSeconds,
-      totalSeconds: this.snapshot.settings.focusDurationSeconds
-    });
-    this.emitEvent({ type: 'timerStopped' });
-  }
-
-  skip(): void {
-    if (this.snapshot.activeMode) {
-      this.completeCurrentSession(this.snapshot.activeMode);
+    const deadline = this.persistedState.runtime?.deadlineMs;
+    if (deadline !== undefined && deadline > Date.now() && this.visible && isPetRenderer()) {
+      // Wake only when the displayed second changes. Semantic completion belongs to the main process.
+      const delay = Math.max(1, (deadline - Date.now()) % 1000 || 1000);
+      this.tickerId = window.setTimeout(() => this.refreshSnapshot(), delay);
     }
-  }
-
-  private async loadPersistedState(): Promise<void> {
-    this.persistedState = await loadPersistedTimerState();
-
-    this.applyPersistedState(this.persistedState);
-    this.unsubscribeTimerStateChanged = window.billu.onTimerStateChanged((state) => {
-      this.persistedState = state;
-      this.applyPersistedState(state);
-    });
-  }
-
-  private startSession(mode: ActiveTimerMode, durationSeconds: number): void {
-    this.stopTicker();
-    this.pausedMode = undefined;
-    this.deadlineMs = Date.now() + durationSeconds * 1000;
-    this.setSnapshot({
-      mode,
-      activeMode: mode,
-      isRunning: true,
-      remainingSeconds: durationSeconds,
-      totalSeconds: durationSeconds
-    });
-    this.startTicker();
-  }
-
-  private startTicker(): void {
-    this.tickerId = window.setInterval(() => this.tick(), 250);
   }
 
   private stopTicker(): void {
-    if (this.tickerId) {
-      window.clearInterval(this.tickerId);
-      this.tickerId = undefined;
-    }
-  }
-
-  private tick(): void {
-    const remainingSeconds = this.getRemainingSeconds();
-
-    if (remainingSeconds <= 0 && this.snapshot.activeMode) {
-      this.completeCurrentSession(this.snapshot.activeMode);
-      return;
-    }
-
-    if (remainingSeconds !== this.snapshot.remainingSeconds) {
-      this.setSnapshot({ remainingSeconds });
-    }
-  }
-
-  private completeCurrentSession(completedMode: ActiveTimerMode): void {
-    this.stopTicker();
-
-    if (completedMode === 'focus') {
-      const completedFocusSessions = this.snapshot.completedFocusSessions + 1;
-      const nextBreakMode = getNextBreakMode(completedFocusSessions, this.snapshot.settings);
-      const nextBreakDuration = getDurationForMode(nextBreakMode, this.snapshot.settings);
-
-      this.persistTimerState(completedFocusSessions);
-      this.emitEvent({ type: 'focusCompleted', completedFocusSessions, nextBreakMode });
-      this.startSession(nextBreakMode, nextBreakDuration);
-      return;
-    }
-
-    this.emitEvent({ type: 'breakCompleted', completedBreakMode: completedMode });
-    this.setSnapshot({
-      mode: 'idle',
-      activeMode: undefined,
-      isRunning: false,
-      remainingSeconds: this.snapshot.settings.focusDurationSeconds,
-      totalSeconds: this.snapshot.settings.focusDurationSeconds
-    });
-  }
-
-  private getRemainingSeconds(): number {
-    return Math.max(0, Math.ceil((this.deadlineMs - Date.now()) / 1000));
-  }
-
-  private persistTimerState(completedFocusSessions: number): void {
-    this.persistedState = {
-      settings: this.snapshot.settings,
-      preferences: {
-        showTimerBubble: this.snapshot.showTimerBubble
-      },
-      completedFocusSessions
-    };
-
-    void savePersistedTimerState(this.persistedState);
-    this.setSnapshot({ completedFocusSessions });
-  }
-
-  private setSnapshot(nextSnapshot: Partial<TimerSnapshot>): void {
-    this.snapshot = {
-      ...this.snapshot,
-      ...nextSnapshot,
-      revision: this.snapshot.revision + 1
-    };
-    this.emit();
+    if (this.tickerId !== undefined) window.clearTimeout(this.tickerId);
+    this.tickerId = undefined;
   }
 
   private emit(): void {
-    if (isPetRenderer()) {
-      void updateTimerMenuStatus(getTimerMenuStatus(this.snapshot));
+    const status = getTimerMenuStatus(this.snapshot);
+    const key = JSON.stringify(status);
+    if (isPetRenderer() && key !== this.lastMenuStatus) {
+      this.lastMenuStatus = key;
+      void updateTimerMenuStatus(status);
     }
-
-    for (const listener of this.listeners) {
-      listener();
-    }
+    for (const listener of this.listeners) listener();
   }
 
   private emitEvent(event: TimerEvent): void {
-    for (const listener of this.eventListeners) {
-      listener(event);
-    }
-  }
-
-  private applyPersistedState(persistedState: PersistedTimerState): void {
-    const nextSnapshot: Partial<TimerSnapshot> = {
-      settings: persistedState.settings,
-      completedFocusSessions: persistedState.completedFocusSessions,
-      showTimerBubble: persistedState.preferences.showTimerBubble
-    };
-
-    // Duration edits are intentionally applied to future sessions only; do not reset an active or paused countdown.
-    if (this.snapshot.mode === 'idle') {
-      nextSnapshot.remainingSeconds = persistedState.settings.focusDurationSeconds;
-      nextSnapshot.totalSeconds = persistedState.settings.focusDurationSeconds;
-    }
-
-    this.setSnapshot(nextSnapshot);
+    for (const listener of this.eventListeners) listener(event);
   }
 
   dispose(): void {
-    this.unsubscribeTimerStateChanged?.();
-    this.unsubscribeTimerStateChanged = undefined;
+    this.generation += 1;
+    this.visible = false;
+    this.consumingCompletion = false;
+    this.stopTicker();
+    for (const unsubscribe of this.unsubscribers) unsubscribe();
+    this.unsubscribers = [];
+    this.initialized = undefined;
   }
 }
 
 export const timerService = new TimerService();
 
 export function getTimerMenuStatus(snapshot: TimerSnapshot): TimerMenuStatus {
+  return { mode: snapshot.mode, isRunning: snapshot.isRunning, canStartFocus: snapshot.mode === 'idle', canPause: snapshot.isRunning, canResume: snapshot.mode === 'paused', canStop: snapshot.mode !== 'idle' };
+}
+
+function createSnapshot(state: PersistedTimerState, revision: number): TimerSnapshot {
+  const runtime = state.runtime;
   return {
-    mode: snapshot.mode,
-    isRunning: snapshot.isRunning,
-    canStartFocus: snapshot.mode === 'idle',
-    canPause: snapshot.isRunning,
-    canResume: snapshot.mode === 'paused',
-    canStop: snapshot.mode !== 'idle'
+    mode: runtime ? (runtime.deadlineMs === undefined ? 'paused' : runtime.mode) : 'idle',
+    activeMode: runtime?.mode,
+    remainingSeconds: runtime ? timerRemainingSeconds(runtime, Date.now()) : state.settings.focusDurationSeconds,
+    totalSeconds: runtime?.totalSeconds ?? state.settings.focusDurationSeconds,
+    isRunning: runtime?.deadlineMs !== undefined,
+    settings: state.settings,
+    completedFocusSessions: state.completedFocusSessions,
+    showTimerBubble: state.preferences.showTimerBubble,
+    revision
   };
 }
 
-function createInitialSnapshot(persistedState: PersistedTimerState): TimerSnapshot {
-  return {
-    mode: 'idle',
-    remainingSeconds: persistedState.settings.focusDurationSeconds,
-    totalSeconds: persistedState.settings.focusDurationSeconds,
-    isRunning: false,
-    settings: persistedState.settings,
-    completedFocusSessions: persistedState.completedFocusSessions,
-    showTimerBubble: persistedState.preferences.showTimerBubble,
-    revision: 0
-  };
-}
-
-function getNextBreakMode(
-  completedFocusSessions: number,
-  settings: TimerSettings
-): Extract<ActiveTimerMode, 'shortBreak' | 'longBreak'> {
-  if (ENABLE_LONG_BREAKS && completedFocusSessions % settings.longBreakInterval === 0) {
-    return 'longBreak';
-  }
-
-  return 'shortBreak';
-}
-
-function getDurationForMode(mode: ActiveTimerMode, settings: TimerSettings): number {
-  if (mode === 'focus') {
-    return settings.focusDurationSeconds;
-  }
-
-  return mode === 'longBreak' ? settings.longBreakDurationSeconds : settings.shortBreakDurationSeconds;
-}
+function sameSnapshot(a: TimerSnapshot, b: TimerSnapshot): boolean { return JSON.stringify(a) === JSON.stringify(b); }
 
 function normalizeTimerSettings(settings: TimerSettings): TimerSettings {
-  return {
-    ...settings,
-    focusDurationSeconds:
-      clampMinutes(
-        secondsToMinutes(settings.focusDurationSeconds),
-        TIMER_DURATION_LIMITS_MINUTES.focus.min,
-        TIMER_DURATION_LIMITS_MINUTES.focus.max
-      ) * 60,
-    shortBreakDurationSeconds:
-      clampMinutes(
-        secondsToMinutes(settings.shortBreakDurationSeconds),
-        TIMER_DURATION_LIMITS_MINUTES.shortBreak.min,
-        TIMER_DURATION_LIMITS_MINUTES.shortBreak.max
-      ) * 60
-  };
+  const clamp = (seconds: number, limits: { min: number; max: number }) => Math.min(limits.max, Math.max(limits.min, Math.round(seconds / 60) || limits.min)) * 60;
+  return { ...settings, focusDurationSeconds: clamp(settings.focusDurationSeconds, TIMER_DURATION_LIMITS_MINUTES.focus), shortBreakDurationSeconds: clamp(settings.shortBreakDurationSeconds, TIMER_DURATION_LIMITS_MINUTES.shortBreak) };
 }
 
-function secondsToMinutes(seconds: number): number {
-  return Math.round(seconds / 60);
-}
-
-function clampMinutes(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) {
-    return min;
-  }
-
-  return Math.min(max, Math.max(min, Math.round(value)));
-}
-
-function isPetRenderer(): boolean {
-  return window.location.hash === '';
-}
+function isPetRenderer(): boolean { return window.location.hash === ''; }

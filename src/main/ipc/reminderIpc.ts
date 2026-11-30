@@ -5,13 +5,24 @@ import {
   REMINDERS_CHANGED_CHANNEL,
   REMINDERS_CREATE_CHANNEL,
   REMINDERS_LIST_CHANNEL,
-  REMINDERS_UPDATE_CHANNEL
+  REMINDERS_UPDATE_CHANNEL,
+  REMINDERS_TAKE_PRESENTATION_CHANNEL
 } from '../../shared/ipcChannels.js';
 import type { CreateReminderInput, Reminder, ReminderRepeat } from '../../shared/reminderTypes.js';
 import { getStoredReminders, setStoredReminders } from '../store.js';
+import { initializeReminderDeadline, scheduleReminderDeadline, takePendingReminderPresentation } from '../reminderDeadline.js';
 
-export function registerReminderIpc(openReminders: () => void): void {
-  ipcMain.handle(OPEN_REMINDERS_CHANNEL, (_event, ...args: unknown[]) => {
+export function registerReminderIpc(openReminders: () => void, getPetWindow: () => BrowserWindow | undefined): void {
+  initializeReminderDeadline();
+  ipcMain.handle(REMINDERS_TAKE_PRESENTATION_CHANNEL, (event, ...args: unknown[]) => {
+    const petWindow = getPetWindow();
+    if (args.length || !petWindow || petWindow.isDestroyed() || BrowserWindow.fromWebContents(event.sender) !== petWindow) {
+      throw new Error('Reminder presentation IPC denied');
+    }
+    return takePendingReminderPresentation();
+  });
+  ipcMain.handle(OPEN_REMINDERS_CHANNEL, (event, ...args: unknown[]) => {
+    validateAppSender(event.sender);
     if (args.length > 0) {
       throw new Error('reminders:open does not accept arguments');
     }
@@ -46,6 +57,7 @@ export function registerReminderIpc(openReminders: () => void): void {
       updatedAt: now
     };
     setStoredReminders([...getStoredReminders(), reminder]);
+    scheduleReminderDeadline();
     broadcastRemindersChanged();
     return reminder;
   });
@@ -63,14 +75,20 @@ export function registerReminderIpc(openReminders: () => void): void {
     if (existingIndex === -1) {
       throw new Error('Reminder not found');
     }
+    const existing = reminders[existingIndex];
+    if (reminder.updatedAt !== existing.updatedAt) throw new Error('Reminder changed; reload before updating');
 
     const updatedReminder: Reminder = {
       ...reminder,
+      createdAt: existing.createdAt,
       title: reminder.title.trim(),
-      updatedAt: new Date().toISOString()
+      presentedAt: reminder.triggerAt === existing.triggerAt ? existing.presentedAt ?? reminder.presentedAt : undefined,
+      completedAt: reminder.triggerAt === existing.triggerAt ? existing.completedAt ?? reminder.completedAt : undefined,
+      updatedAt: new Date(Math.max(Date.now(), Date.parse(existing.updatedAt) + 1)).toISOString()
     };
     reminders[existingIndex] = updatedReminder;
     setStoredReminders(reminders);
+    scheduleReminderDeadline();
     broadcastRemindersChanged();
     return updatedReminder;
   });
@@ -87,7 +105,7 @@ function validateAppSender(sender: Electron.WebContents): void {
 function broadcastRemindersChanged(): void {
   for (const window of BrowserWindow.getAllWindows()) {
     if (!window.isDestroyed()) {
-      window.webContents.send(REMINDERS_CHANGED_CHANNEL);
+      try { window.webContents.send(REMINDERS_CHANGED_CHANNEL); } catch { /* A closing renderer must not turn a committed save into a failed action. */ }
     }
   }
 }
@@ -114,7 +132,9 @@ function isReminder(value: unknown): value is Reminder {
     isReminderRepeat(reminder.repeat) &&
     isIsoDate(reminder.createdAt) &&
     isIsoDate(reminder.updatedAt) &&
-    (reminder.completedAt === undefined || isIsoDate(reminder.completedAt))
+    (reminder.recurrenceAnchorAt === undefined || isIsoDate(reminder.recurrenceAnchorAt)) &&
+    (reminder.completedAt === undefined || isIsoDate(reminder.completedAt)) &&
+    (reminder.presentedAt === undefined || isIsoDate(reminder.presentedAt))
   );
 }
 

@@ -5,9 +5,13 @@ export type Reminder = {
   title: string;
   triggerAt: string;
   repeat: ReminderRepeat;
+  /** Original local calendar time, retained when a recurring occurrence is snoozed. */
+  recurrenceAnchorAt?: string;
   createdAt: string;
   updatedAt: string;
   completedAt?: string;
+  /** Persisted before an occurrence is presented; expiry never clears this. */
+  presentedAt?: string;
 };
 
 export type CreateReminderInput = {

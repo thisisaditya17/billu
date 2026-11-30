@@ -1,8 +1,9 @@
 import { APP_SETTINGS_LIMITS } from './settingsTypes.js';
 
 export const SOURCE_SPRITE_SIZE = 256;
-const MIN_OVERLAY_STAGE_PADDING_Y = 190;
-const MIN_OVERLAY_STAGE_WIDTH = 288;
+export const MAX_PET_OVERLAY_WIDTH = 280;
+export const PET_OVERLAY_MARGIN = 8;
+const MIN_OVERLAY_STAGE_PADDING_Y = 300;
 
 export type PetStageMetrics = {
   spriteSize: number;
@@ -20,7 +21,8 @@ export function getPetStageMetrics(petSize: number): PetStageMetrics {
   const paddingBottom = Math.max(MIN_OVERLAY_STAGE_PADDING_Y, Math.round(spriteSize * 0.15));
   const paddingX = Math.max(
     Math.round(spriteSize * 0.15),
-    Math.ceil(Math.max(0, MIN_OVERLAY_STAGE_WIDTH - spriteSize) / 2)
+    // At a screen edge only the cat plus one side's padding remain on-screen.
+    MAX_PET_OVERLAY_WIDTH + PET_OVERLAY_MARGIN * 2 - spriteSize
   );
 
   return {

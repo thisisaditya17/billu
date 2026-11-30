@@ -1,4 +1,9 @@
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useState } from 'react';
+import { CompanionSettings } from './CompanionSettings';
+import { CatPicker } from './CatPicker';
+import { SETTINGS_TABS, SettingsPeek, SettingsTabs, type SettingsTab } from './SettingsTabs';
+import { SpecialDaysSettings } from './SpecialDaysSettings';
+import { SettingsRange, SettingsNumber, SettingsToggle, SettingsSelect, secondsToMinutes, clampMinutes } from './SettingsControls';
 import packageJson from '../../../package.json';
 import {
   APP_SETTINGS_LIMITS,
@@ -7,56 +12,92 @@ import {
   type ThemePreference
 } from '../../shared/settingsTypes';
 import { TIMER_DURATION_LIMITS_MINUTES } from '../../shared/timerTypes';
+import { getPetDefinition } from '../../shared/petTypes';
 import { settingsService } from '../services/settingsService';
 import { timerService, type TimerSnapshot } from '../services/timerService';
 
 export function SettingsPanel() {
+  const [tab, setTab] = useState<SettingsTab>('appearance');
   const [settings, setSettings] = useState<AppSettings>(() => settingsService.getSnapshot());
+  const [loadStatus, setLoadStatus] = useState(() => settingsService.getLoadStatus());
+  const [saveError, setSaveError] = useState('');
   const [timerSnapshot, setTimerSnapshot] = useState<TimerSnapshot>(() => timerService.getSnapshot());
+  const [timerReady, setTimerReady] = useState(false);
+  const [timerLoadError, setTimerLoadError] = useState('');
+  const [timerLoadAttempt, setTimerLoadAttempt] = useState(0);
+  const pet = getPetDefinition(settings.petId);
+
+  useEffect(() => window.billu.onChooseCat(() => {
+    setTab('appearance');
+    document.getElementById('tab-appearance')?.focus();
+  }), []);
 
   useEffect(() => {
-    void settingsService.initialize();
-
-    return settingsService.subscribe(() => {
+    const unsubscribe = settingsService.subscribe(() => {
       setSettings(settingsService.getSnapshot());
+      setLoadStatus(settingsService.getLoadStatus());
     });
+    void settingsService.initialize();
+    return unsubscribe;
   }, []);
 
   useEffect(() => {
-    void timerService.initialize();
-
-    return timerService.subscribe(() => {
+    let mounted = true;
+    const unsubscribe = timerService.subscribe(() => {
       setTimerSnapshot(timerService.getSnapshot());
     });
-  }, []);
+    setTimerLoadError('');
+    void timerService.initialize().then(() => { if (mounted) setTimerReady(true); })
+      .catch(() => { if (mounted) { setTimerReady(false); setTimerLoadError('Could not load your timer preferences.'); } });
+    return () => { mounted = false; unsubscribe(); };
+  }, [timerLoadAttempt]);
 
   const updateSetting = <Key extends keyof AppSettings>(key: Key, value: AppSettings[Key]) => {
+    setSaveError('');
     void settingsService.update({
-      ...settings,
+      ...settingsService.getSnapshot(),
       [key]: value
-    });
+    }).catch(() => setSaveError('Could not save your setting. Please try again.'));
   };
-  const updateTimerDuration = (
+  const updateTimerDuration = async (
     key: 'focusDurationSeconds' | 'shortBreakDurationSeconds',
     minutes: number,
     limits: { min: number; max: number }
   ) => {
     const clampedMinutes = clampMinutes(minutes, limits.min, limits.max);
 
-    void timerService.updateSettings({
-      ...timerSnapshot.settings,
-      [key]: clampedMinutes * 60
-    });
+    setSaveError('');
+    try {
+      await timerService.updateSettings({ ...timerService.getSnapshot().settings, [key]: clampedMinutes * 60 });
+    } catch (error) {
+      setSaveError('Could not save your timer setting. Please try again.');
+      throw error;
+    }
   };
 
   return (
-    <main className="settings-window">
-      <header className="settings-header">
-        <h1>Billu Settings</h1>
-        <p>A few gentle ways to make Billu feel right.</p>
-      </header>
-
-      <section className="settings-panel" aria-label="Pet settings">
+    <main className="settings-window" data-tone={tab} data-reduced-motion={settings.reducedMotion}>
+      <div className="settings-hero">
+        <header className="settings-header">
+          <h1>Billu Settings</h1>
+          <p>{SETTINGS_TABS.find(({ id }) => id === tab)?.tagline(pet.name)}</p>
+        </header>
+        <div className="settings-tray">
+          <SettingsPeek pet={pet} tab={tab} />
+          <SettingsTabs selected={tab} onSelect={setTab} />
+        </div>
+      </div>
+      {loadStatus !== 'ready' && <div className="settings-load-message" role="status">
+        <p className="settings-note">{loadStatus === 'loading' ? 'Loading your preferences…' : 'Could not load your preferences.'}</p>
+        {loadStatus === 'error' && <button className="quiet-button" type="button"
+          onClick={() => void settingsService.initialize()}>Try again</button>}
+      </div>}
+      {saveError && <p className="settings-save-error" role="alert">{saveError}</p>}
+      <div id="settings-content" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+      <fieldset className="settings-fields" disabled={loadStatus !== 'ready'} aria-label="Preferences">
+      {tab === 'appearance' && <section className="settings-panel" aria-label="Pet settings">
+        <CatPicker selectedPetId={settings.petId} disabled={loadStatus !== 'ready'}
+          onSelect={(petId) => settingsService.update({ ...settingsService.getSnapshot(), petId })} />
         <SettingsRange
           label="Pet size"
           value={settings.petSize}
@@ -86,9 +127,18 @@ export function SettingsPanel() {
           ]}
           onChange={(value) => updateSetting('idleFrequency', value)}
         />
-      </section>
-
-      <section className="settings-panel" aria-label="Pomodoro settings">
+        <SettingsToggle label="Reduce motion" checked={settings.reducedMotion}
+          onChange={(value) => updateSetting('reducedMotion', value)} />
+        <p className="settings-note">{pet.name} also follows your Mac’s reduced motion preference.</p>
+      </section>}
+      {tab === 'companion' && <CompanionSettings settings={settings} onUpdate={updateSetting} />}
+      {tab === 'days' && <SpecialDaysSettings settings={settings} onUpdate={(days) => updateSetting('specialDays', days)} />}
+      {tab === 'focus' && <section className="settings-panel" aria-label="Pomodoro settings">
+        {!timerReady && <div className="settings-load-message" role="status">
+          <p className="settings-note">{timerLoadError || 'Loading timer preferences…'}</p>
+          {timerLoadError && <button className="quiet-button" type="button" onClick={() => setTimerLoadAttempt((value) => value + 1)}>Try again</button>}
+        </div>}
+        <fieldset className="settings-fields" disabled={!timerReady} aria-label="Timer durations">
         <SettingsNumber
           label="Focus duration"
           value={secondsToMinutes(timerSnapshot.settings.focusDurationSeconds)}
@@ -110,9 +160,12 @@ export function SettingsPanel() {
           }
         />
         <p className="settings-note">Changes apply to the next focus or rest session.</p>
-      </section>
-
-      <section className="settings-panel" aria-label="App settings">
+        </fieldset>
+        <SettingsSelect label="While you focus" value={settings.focusRest}
+          options={[["sleepy", "Rest quietly"], ["idle", "Keep me company"]]}
+          onChange={(value) => updateSetting('focusRest', value)} />
+      </section>}
+      {tab === 'app' && <section className="settings-panel" aria-label="App settings">
         <SettingsToggle
           label="Always on top"
           checked={settings.alwaysOnTop}
@@ -133,6 +186,11 @@ export function SettingsPanel() {
           checked={settings.soundEnabled}
           onChange={(value) => updateSetting('soundEnabled', value)}
         />
+        <SettingsToggle
+          label="Get updates automatically"
+          checked={settings.autoUpdate}
+          onChange={(value) => updateSetting('autoUpdate', value)}
+        />
         <SettingsSelect<ThemePreference>
           label="Theme"
           value={settings.theme}
@@ -143,166 +201,17 @@ export function SettingsPanel() {
           ]}
           onChange={(value) => updateSetting('theme', value)}
         />
-      </section>
+      </section>}
+      </fieldset>
+      </div>
 
       <section className="settings-about" aria-label="About Billu">
         <div>
           <strong>Billu</strong>
           <span>Version {packageJson.version}</span>
         </div>
-        <p>A tiny desktop companion.</p>
+        <p>A tiny desktop companion. New versions download quietly and install the next time {pet.name} restarts.</p>
       </section>
     </main>
   );
-}
-
-type SettingsRangeProps = {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  suffix: string;
-  onChange: (value: number) => void;
-};
-
-function SettingsRange({ label, value, min, max, step, suffix, onChange }: SettingsRangeProps) {
-  return (
-    <label className="settings-control">
-      <span>
-        {label}
-        <strong>
-          {value}
-          {suffix}
-        </strong>
-      </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-      />
-    </label>
-  );
-}
-
-type SettingsNumberProps = {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  suffix: string;
-  onCommit: (value: number) => void;
-};
-
-function SettingsNumber({ label, value, min, max, suffix, onCommit }: SettingsNumberProps) {
-  const [draft, setDraft] = useState(() => String(value));
-
-  useEffect(() => {
-    setDraft(String(value));
-  }, [value]);
-
-  const commitDraft = (nextDraft = draft) => {
-    if (!nextDraft) {
-      setDraft(String(value));
-      return;
-    }
-
-    const nextValue = clampMinutes(Number(nextDraft), min, max);
-    setDraft(String(nextValue));
-
-    if (nextValue !== value) {
-      onCommit(nextValue);
-    }
-  };
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      commitDraft(event.currentTarget.value);
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      setDraft(String(value));
-    }
-  };
-
-  return (
-    <label className="settings-control">
-      <span>
-        {label}
-        <strong>
-          {value} {suffix}
-        </strong>
-      </span>
-      <input
-        type="number"
-        inputMode="numeric"
-        min={min}
-        max={max}
-        step={1}
-        value={draft}
-        onChange={(event) => {
-          if (/^\d*$/.test(event.target.value)) {
-            setDraft(event.target.value);
-          }
-        }}
-        onBlur={() => commitDraft()}
-        onKeyDown={handleKeyDown}
-      />
-    </label>
-  );
-}
-
-type SettingsToggleProps = {
-  label: string;
-  checked: boolean;
-  note?: string;
-  onChange: (checked: boolean) => void;
-};
-
-function SettingsToggle({ label, checked, note, onChange }: SettingsToggleProps) {
-  return (
-    <label className="settings-toggle">
-      <span>
-        {label}
-        {note && <em>{note}</em>}
-      </span>
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
-    </label>
-  );
-}
-
-type SettingsSelectProps<Value extends string> = {
-  label: string;
-  value: Value;
-  options: Array<[Value, string]>;
-  onChange: (value: Value) => void;
-};
-
-function SettingsSelect<Value extends string>({ label, value, options, onChange }: SettingsSelectProps<Value>) {
-  return (
-    <label className="settings-control">
-      <span>{label}</span>
-      <select value={value} onChange={(event) => onChange(event.target.value as Value)}>
-        {options.map(([optionValue, optionLabel]) => (
-          <option key={optionValue} value={optionValue}>
-            {optionLabel}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-function secondsToMinutes(seconds: number): number {
-  return Math.round(seconds / 60);
-}
-
-function clampMinutes(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) {
-    return min;
-  }
-
-  return Math.min(max, Math.max(min, Math.round(value)));
 }

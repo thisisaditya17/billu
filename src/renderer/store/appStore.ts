@@ -4,22 +4,14 @@ import {
   type TimerMenuStatus
 } from '../../shared/timerTypes';
 import type { CreateReminderInput, Reminder } from '../../shared/reminderTypes';
-import { DEFAULT_APP_SETTINGS, type AppSettings } from '../../shared/settingsTypes';
+import type { AppSettings } from '../../shared/settingsTypes';
 
 export async function loadAppSettings(): Promise<AppSettings> {
-  try {
-    return await window.billu.loadSettings();
-  } catch {
-    return DEFAULT_APP_SETTINGS;
-  }
+  return window.billu.loadSettings();
 }
 
 export async function saveAppSettings(settings: AppSettings): Promise<AppSettings> {
-  try {
-    return await window.billu.saveSettings(settings);
-  } catch {
-    return settings;
-  }
+  return window.billu.saveSettings(settings);
 }
 
 export async function loadPersistedTimerState(): Promise<PersistedTimerState> {
@@ -31,11 +23,7 @@ export async function loadPersistedTimerState(): Promise<PersistedTimerState> {
 }
 
 export async function savePersistedTimerState(state: PersistedTimerState): Promise<void> {
-  try {
-    await window.billu.saveTimerState(state);
-  } catch {
-    // Persistence should never interrupt the pet experience.
-  }
+  await window.billu.saveTimerState(state);
 }
 
 export async function updateTimerMenuStatus(status: TimerMenuStatus): Promise<void> {

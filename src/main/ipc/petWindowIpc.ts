@@ -1,12 +1,33 @@
 import { BrowserWindow, ipcMain } from 'electron';
-import { MOVE_PET_WINDOW_BY_CHANNEL, PET_WINDOW_LAYOUT_CHANNEL } from '../../shared/ipcChannels.js';
+import { MOVE_PET_WINDOW_BY_CHANNEL, PET_LIFECYCLE_CHANNEL, PET_POINTER_INTERACTIVE_CHANNEL, PET_WINDOW_LAYOUT_CHANNEL } from '../../shared/ipcChannels.js';
 import type { WindowMoveDelta } from '../../shared/preloadApi.js';
 import { clampPetWindowBounds, getPetWindowLayoutContext } from '../petWindowBounds.js';
 import { getAppSettings } from '../store.js';
+import { getPetLifecycle } from '../windows/petWindowEvents.js';
 
 const MAX_MOVE_DELTA = 240;
 
 export function registerPetWindowIpc(getPetWindow: () => BrowserWindow | undefined): void {
+  const requirePetWindow = (sender: Electron.WebContents): BrowserWindow => {
+    const window = getPetWindow();
+    if (!window || window.isDestroyed() || BrowserWindow.fromWebContents(sender) !== window) {
+      throw new Error('Pet window IPC denied');
+    }
+    return window;
+  };
+  ipcMain.handle(PET_LIFECYCLE_CHANNEL, (event, ...args: unknown[]) => {
+    if (args.length !== 0) throw new Error('pet-window:lifecycle does not accept arguments');
+    return getPetLifecycle(requirePetWindow(event.sender));
+  });
+  ipcMain.handle(PET_POINTER_INTERACTIVE_CHANNEL, (event, interactive: unknown, ...args: unknown[]) => {
+    const window = requirePetWindow(event.sender);
+    if (args.length !== 0 || typeof interactive !== 'boolean') throw new Error('Invalid pointer interaction hint');
+    // Forwarded motion allows transparent margins to pass clicks to the desktop.
+    // Other platforms retain hit testing so Billu stays accessible.
+    if (process.platform === 'darwin' || process.platform === 'win32') {
+      window.setIgnoreMouseEvents(!interactive, { forward: true });
+    }
+  });
   ipcMain.handle(PET_WINDOW_LAYOUT_CHANNEL, (event, ...args: unknown[]) => {
     if (args.length > 0) {
       throw new Error('pet-window:layout does not accept arguments');

@@ -14,7 +14,7 @@ export function registerNotificationIpc(getPetWindow: () => BrowserWindow | unde
       new Notification({
         title: request.title,
         body: request.body,
-        silent: false
+        silent: true
       }).show();
 
       return { shown: true };

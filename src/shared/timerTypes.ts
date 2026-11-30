@@ -17,6 +17,22 @@ export type PersistedTimerState = {
   settings: TimerSettings;
   preferences: TimerPreferences;
   completedFocusSessions: number;
+  runtime?: TimerRuntime;
+  pendingCompletion?: TimerCompletion;
+};
+
+export type TimerRuntime = {
+  mode: ActiveTimerMode;
+  /** A missing deadline means the session is explicitly paused. */
+  deadlineMs?: number;
+  remainingSeconds: number;
+  totalSeconds: number;
+};
+
+export type TimerCompletion = {
+  id: string;
+  completedMode: ActiveTimerMode;
+  completedAt: number;
 };
 
 export type TimerMenuStatus = {
@@ -26,6 +42,10 @@ export type TimerMenuStatus = {
   canPause: boolean;
   canResume: boolean;
   canStop: boolean;
+  /** Main-process extras for the menus: the session underneath a pause, its time left, and the next focus length. */
+  session?: ActiveTimerMode;
+  remainingSeconds?: number;
+  focusDurationSeconds?: number;
 };
 
 export type NotificationRequest = {

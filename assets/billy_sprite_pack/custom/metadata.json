@@ -1,0 +1,1994 @@
+{
+  "petId": "billy",
+  "description": "Four custom Billy interactions made from generated frame drawings referenced directly to the original supplied GIF. All frames use only cropping, translation, and a shared scale within each sequence. Pounce keeps intentional motion and omits one visibly duplicated-paw source frame.",
+  "preparation": {
+    "formatVersion": 2,
+    "canvasSize": 512,
+    "pixelRatio": 2,
+    "logicalCanvasSize": 256,
+    "operations": [
+      "grid crop",
+      "translation",
+      "uniform sequence scaling"
+    ],
+    "interpolation": "Chromium canvas high-quality uniform scaling",
+    "transparency": "Source alpha preserved; no background removal, painting, or sharpening.",
+    "coordinateUnits": "Backing pixels; divide dimensions and alphaBounds by pixelRatio for logical pixels."
+  },
+  "sources": {
+    "peek": {
+      "fileName": "custom/source/peek.png",
+      "sha256": "7a1e1ddd84527edcdcf1acfbe948e1b927f1c592cc6339d5516a691319b67f30",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "sourceFrameIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "sourceRects": [
+        {
+          "x": 4,
+          "y": 0,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 320,
+          "y": 0,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 633,
+          "y": 1,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 949,
+          "y": 2,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 7,
+          "y": 302,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 322,
+          "y": 302,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 636,
+          "y": 302,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 949,
+          "y": 303,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 8,
+          "y": 605,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 322,
+          "y": 605,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 632,
+          "y": 605,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 947,
+          "y": 605,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 5,
+          "y": 905,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 318,
+          "y": 905,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 631,
+          "y": 905,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 945,
+          "y": 905,
+          "width": 304,
+          "height": 304
+        }
+      ],
+      "alphaBounds": [
+        {
+          "x": 29,
+          "y": 75,
+          "width": 273,
+          "height": 229
+        },
+        {
+          "x": 29,
+          "y": 25,
+          "width": 256,
+          "height": 279
+        },
+        {
+          "x": 31,
+          "y": 46,
+          "width": 267,
+          "height": 258
+        },
+        {
+          "x": 29,
+          "y": 21,
+          "width": 248,
+          "height": 283
+        },
+        {
+          "x": 29,
+          "y": 0,
+          "width": 267,
+          "height": 301
+        },
+        {
+          "x": 29,
+          "y": 0,
+          "width": 272,
+          "height": 304
+        },
+        {
+          "x": 28,
+          "y": 0,
+          "width": 238,
+          "height": 301
+        },
+        {
+          "x": 31,
+          "y": 0,
+          "width": 246,
+          "height": 304
+        },
+        {
+          "x": 27,
+          "y": 11,
+          "width": 242,
+          "height": 293
+        },
+        {
+          "x": 25,
+          "y": 0,
+          "width": 250,
+          "height": 303
+        },
+        {
+          "x": 20,
+          "y": 9,
+          "width": 265,
+          "height": 295
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 277,
+          "height": 299
+        },
+        {
+          "x": 28,
+          "y": 0,
+          "width": 258,
+          "height": 304
+        },
+        {
+          "x": 31,
+          "y": 2,
+          "width": 273,
+          "height": 301
+        },
+        {
+          "x": 25,
+          "y": 0,
+          "width": 277,
+          "height": 303
+        },
+        {
+          "x": 2,
+          "y": 6,
+          "width": 278,
+          "height": 297
+        }
+      ],
+      "registrationBounds": [
+        {
+          "x": 40,
+          "y": 80,
+          "width": 230,
+          "height": 217
+        },
+        {
+          "x": 40,
+          "y": 80,
+          "width": 223,
+          "height": 216
+        },
+        {
+          "x": 39,
+          "y": 79,
+          "width": 228,
+          "height": 217
+        },
+        {
+          "x": 38,
+          "y": 79,
+          "width": 225,
+          "height": 216
+        },
+        {
+          "x": 38,
+          "y": 80,
+          "width": 224,
+          "height": 216
+        },
+        {
+          "x": 38,
+          "y": 80,
+          "width": 224,
+          "height": 216
+        },
+        {
+          "x": 37,
+          "y": 80,
+          "width": 226,
+          "height": 215
+        },
+        {
+          "x": 39,
+          "y": 79,
+          "width": 223,
+          "height": 216
+        },
+        {
+          "x": 38,
+          "y": 77,
+          "width": 226,
+          "height": 218
+        },
+        {
+          "x": 37,
+          "y": 79,
+          "width": 225,
+          "height": 216
+        },
+        {
+          "x": 37,
+          "y": 77,
+          "width": 235,
+          "height": 219
+        },
+        {
+          "x": 38,
+          "y": 78,
+          "width": 228,
+          "height": 217
+        },
+        {
+          "x": 41,
+          "y": 78,
+          "width": 226,
+          "height": 217
+        },
+        {
+          "x": 41,
+          "y": 78,
+          "width": 226,
+          "height": 217
+        },
+        {
+          "x": 39,
+          "y": 78,
+          "width": 230,
+          "height": 217
+        },
+        {
+          "x": 40,
+          "y": 78,
+          "width": 229,
+          "height": 216
+        }
+      ],
+      "registrationAlphaThreshold": 128,
+      "registration": "fixed",
+      "scale": 1.4300000000000002,
+      "contentSize": 434.72,
+      "sourceAnchor": {
+        "x": 150,
+        "y": 282
+      },
+      "targetAnchor": {
+        "x": 248.5,
+        "y": 393
+      }
+    },
+    "boop": {
+      "fileName": "custom/source/boop.png",
+      "sha256": "8eae2bf36740f1ab61a9075b5ead6f651514b37c9827056805883513a2475f5e",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "sourceFrameIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "sourceRects": [
+        {
+          "x": 3,
+          "y": 0,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 317,
+          "y": 0,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 630,
+          "y": 0,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 944,
+          "y": 0,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 3,
+          "y": 314,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 317,
+          "y": 314,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 630,
+          "y": 314,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 944,
+          "y": 314,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 3,
+          "y": 627,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 317,
+          "y": 627,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 630,
+          "y": 627,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 944,
+          "y": 627,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 3,
+          "y": 941,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 317,
+          "y": 941,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 630,
+          "y": 941,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 943,
+          "y": 941,
+          "width": 304,
+          "height": 304
+        }
+      ],
+      "alphaBounds": [
+        {
+          "x": 28,
+          "y": 47,
+          "width": 276,
+          "height": 248
+        },
+        {
+          "x": 0,
+          "y": 47,
+          "width": 304,
+          "height": 257
+        },
+        {
+          "x": 10,
+          "y": 49,
+          "width": 293,
+          "height": 253
+        },
+        {
+          "x": 5,
+          "y": 21,
+          "width": 291,
+          "height": 283
+        },
+        {
+          "x": 28,
+          "y": 0,
+          "width": 269,
+          "height": 304
+        },
+        {
+          "x": 22,
+          "y": 0,
+          "width": 282,
+          "height": 304
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "width": 298,
+          "height": 304
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "width": 285,
+          "height": 304
+        },
+        {
+          "x": 30,
+          "y": 0,
+          "width": 274,
+          "height": 304
+        },
+        {
+          "x": 22,
+          "y": 0,
+          "width": 280,
+          "height": 289
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "width": 298,
+          "height": 304
+        },
+        {
+          "x": 13,
+          "y": 0,
+          "width": 269,
+          "height": 304
+        },
+        {
+          "x": 27,
+          "y": 0,
+          "width": 276,
+          "height": 295
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "width": 295,
+          "height": 293
+        },
+        {
+          "x": 26,
+          "y": 2,
+          "width": 278,
+          "height": 295
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 283,
+          "height": 295
+        }
+      ],
+      "registrationBounds": [
+        {
+          "x": 39,
+          "y": 53,
+          "width": 230,
+          "height": 216
+        },
+        {
+          "x": 20,
+          "y": 53,
+          "width": 248,
+          "height": 216
+        },
+        {
+          "x": 27,
+          "y": 53,
+          "width": 242,
+          "height": 216
+        },
+        {
+          "x": 40,
+          "y": 53,
+          "width": 228,
+          "height": 216
+        },
+        {
+          "x": 38,
+          "y": 51,
+          "width": 231,
+          "height": 218
+        },
+        {
+          "x": 36,
+          "y": 47,
+          "width": 232,
+          "height": 222
+        },
+        {
+          "x": 13,
+          "y": 51,
+          "width": 255,
+          "height": 218
+        },
+        {
+          "x": 22,
+          "y": 51,
+          "width": 246,
+          "height": 217
+        },
+        {
+          "x": 42,
+          "y": 45,
+          "width": 227,
+          "height": 224
+        },
+        {
+          "x": 35,
+          "y": 52,
+          "width": 233,
+          "height": 217
+        },
+        {
+          "x": 26,
+          "y": 52,
+          "width": 243,
+          "height": 217
+        },
+        {
+          "x": 36,
+          "y": 52,
+          "width": 232,
+          "height": 217
+        },
+        {
+          "x": 38,
+          "y": 51,
+          "width": 231,
+          "height": 218
+        },
+        {
+          "x": 35,
+          "y": 51,
+          "width": 233,
+          "height": 218
+        },
+        {
+          "x": 36,
+          "y": 51,
+          "width": 232,
+          "height": 217
+        },
+        {
+          "x": 39,
+          "y": 52,
+          "width": 230,
+          "height": 216
+        }
+      ],
+      "registrationAlphaThreshold": 128,
+      "registration": "fixed",
+      "scale": 1.4300000000000002,
+      "contentSize": 434.72,
+      "sourceAnchor": {
+        "x": 150,
+        "y": 254
+      },
+      "targetAnchor": {
+        "x": 248.5,
+        "y": 393
+      }
+    },
+    "nuzzle": {
+      "fileName": "custom/source/nuzzle.png",
+      "sha256": "dab5d25a5d3eec957678f69f20dc2ca6cd7212c5ac11ceb3ba6a6a1c3a01c16f",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "sourceFrameIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "sourceRects": [
+        {
+          "x": 5,
+          "y": 0,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 318,
+          "y": 0,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 630,
+          "y": 1,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 945,
+          "y": 0,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 5,
+          "y": 312,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 318,
+          "y": 314,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 631,
+          "y": 314,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 946,
+          "y": 314,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 4,
+          "y": 627,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 318,
+          "y": 627,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 631,
+          "y": 627,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 945,
+          "y": 627,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 5,
+          "y": 940,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 318,
+          "y": 940,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 631,
+          "y": 940,
+          "width": 304,
+          "height": 304
+        },
+        {
+          "x": 945,
+          "y": 940,
+          "width": 304,
+          "height": 304
+        }
+      ],
+      "alphaBounds": [
+        {
+          "x": 26,
+          "y": 50,
+          "width": 275,
+          "height": 228
+        },
+        {
+          "x": 10,
+          "y": 49,
+          "width": 277,
+          "height": 249
+        },
+        {
+          "x": 2,
+          "y": 49,
+          "width": 280,
+          "height": 248
+        },
+        {
+          "x": 24,
+          "y": 50,
+          "width": 253,
+          "height": 228
+        },
+        {
+          "x": 28,
+          "y": 0,
+          "width": 276,
+          "height": 283
+        },
+        {
+          "x": 6,
+          "y": 16,
+          "width": 271,
+          "height": 287
+        },
+        {
+          "x": 23,
+          "y": 12,
+          "width": 281,
+          "height": 292
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 284,
+          "height": 301
+        },
+        {
+          "x": 29,
+          "y": 9,
+          "width": 265,
+          "height": 295
+        },
+        {
+          "x": 12,
+          "y": 0,
+          "width": 267,
+          "height": 304
+        },
+        {
+          "x": 25,
+          "y": 1,
+          "width": 252,
+          "height": 303
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 279,
+          "height": 295
+        },
+        {
+          "x": 26,
+          "y": 0,
+          "width": 259,
+          "height": 284
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 281,
+          "height": 282
+        },
+        {
+          "x": 19,
+          "y": 0,
+          "width": 285,
+          "height": 290
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "width": 278,
+          "height": 288
+        }
+      ],
+      "registrationBounds": [
+        {
+          "x": 38,
+          "y": 55,
+          "width": 232,
+          "height": 218
+        },
+        {
+          "x": 35,
+          "y": 54,
+          "width": 237,
+          "height": 219
+        },
+        {
+          "x": 36,
+          "y": 53,
+          "width": 235,
+          "height": 219
+        },
+        {
+          "x": 36,
+          "y": 55,
+          "width": 236,
+          "height": 218
+        },
+        {
+          "x": 38,
+          "y": 55,
+          "width": 232,
+          "height": 216
+        },
+        {
+          "x": 36,
+          "y": 54,
+          "width": 233,
+          "height": 218
+        },
+        {
+          "x": 35,
+          "y": 53,
+          "width": 235,
+          "height": 219
+        },
+        {
+          "x": 35,
+          "y": 54,
+          "width": 235,
+          "height": 218
+        },
+        {
+          "x": 37,
+          "y": 54,
+          "width": 234,
+          "height": 219
+        },
+        {
+          "x": 36,
+          "y": 53,
+          "width": 235,
+          "height": 220
+        },
+        {
+          "x": 35,
+          "y": 54,
+          "width": 236,
+          "height": 219
+        },
+        {
+          "x": 36,
+          "y": 54,
+          "width": 238,
+          "height": 219
+        },
+        {
+          "x": 37,
+          "y": 54,
+          "width": 234,
+          "height": 217
+        },
+        {
+          "x": 36,
+          "y": 54,
+          "width": 236,
+          "height": 218
+        },
+        {
+          "x": 36,
+          "y": 54,
+          "width": 237,
+          "height": 217
+        },
+        {
+          "x": 36,
+          "y": 54,
+          "width": 237,
+          "height": 218
+        }
+      ],
+      "registrationAlphaThreshold": 128,
+      "registration": "fixed",
+      "scale": 1.41,
+      "contentSize": 428.64,
+      "sourceAnchor": {
+        "x": 150,
+        "y": 258
+      },
+      "targetAnchor": {
+        "x": 248.5,
+        "y": 393
+      }
+    },
+    "scoot": {
+      "fileName": "custom/source/scoot.png",
+      "sha256": "8556bcedaf3a5cccc16889170715d710ba4a09fe1f809f267d8b126d5d0f9c76",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "sourceFrameIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15
+      ],
+      "sourceRects": [
+        {
+          "x": 0,
+          "y": 24,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 314,
+          "y": 24,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 627,
+          "y": 24,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 941,
+          "y": 24,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 0,
+          "y": 350,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 314,
+          "y": 350,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 627,
+          "y": 350,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 941,
+          "y": 350,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 0,
+          "y": 644,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 314,
+          "y": 644,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 627,
+          "y": 644,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 941,
+          "y": 644,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 314,
+          "y": 924,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 627,
+          "y": 924,
+          "width": 313,
+          "height": 290
+        },
+        {
+          "x": 941,
+          "y": 924,
+          "width": 313,
+          "height": 290
+        }
+      ],
+      "alphaBounds": [
+        {
+          "x": 42,
+          "y": 39,
+          "width": 258,
+          "height": 251
+        },
+        {
+          "x": 4,
+          "y": 39,
+          "width": 291,
+          "height": 251
+        },
+        {
+          "x": 7,
+          "y": 15,
+          "width": 301,
+          "height": 275
+        },
+        {
+          "x": 0,
+          "y": 31,
+          "width": 281,
+          "height": 259
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "width": 313,
+          "height": 286
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "width": 313,
+          "height": 278
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 306,
+          "height": 283
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "width": 295,
+          "height": 282
+        },
+        {
+          "x": 23,
+          "y": 0,
+          "width": 275,
+          "height": 290
+        },
+        {
+          "x": 14,
+          "y": 8,
+          "width": 297,
+          "height": 271
+        },
+        {
+          "x": 11,
+          "y": 16,
+          "width": 295,
+          "height": 265
+        },
+        {
+          "x": 8,
+          "y": 14,
+          "width": 283,
+          "height": 276
+        },
+        {
+          "x": 0,
+          "y": 13,
+          "width": 287,
+          "height": 277
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "width": 304,
+          "height": 290
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "width": 283,
+          "height": 288
+        }
+      ],
+      "registrationBounds": [
+        {
+          "x": 48,
+          "y": 48,
+          "width": 233,
+          "height": 222
+        },
+        {
+          "x": 38,
+          "y": 55,
+          "width": 244,
+          "height": 215
+        },
+        {
+          "x": 31,
+          "y": 79,
+          "width": 244,
+          "height": 190
+        },
+        {
+          "x": 25,
+          "y": 98,
+          "width": 250,
+          "height": 170
+        },
+        {
+          "x": 44,
+          "y": 49,
+          "width": 266,
+          "height": 210
+        },
+        {
+          "x": 33,
+          "y": 46,
+          "width": 278,
+          "height": 191
+        },
+        {
+          "x": 30,
+          "y": 123,
+          "width": 268,
+          "height": 147
+        },
+        {
+          "x": 24,
+          "y": 105,
+          "width": 262,
+          "height": 164
+        },
+        {
+          "x": 32,
+          "y": 112,
+          "width": 257,
+          "height": 158
+        },
+        {
+          "x": 29,
+          "y": 86,
+          "width": 250,
+          "height": 184
+        },
+        {
+          "x": 37,
+          "y": 60,
+          "width": 233,
+          "height": 212
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "width": 231,
+          "height": 231
+        },
+        {
+          "x": 43,
+          "y": 47,
+          "width": 237,
+          "height": 223
+        },
+        {
+          "x": 43,
+          "y": 47,
+          "width": 236,
+          "height": 223
+        },
+        {
+          "x": 39,
+          "y": 46,
+          "width": 238,
+          "height": 224
+        }
+      ],
+      "registrationAlphaThreshold": 128,
+      "registration": "fixed",
+      "scale": 1.4,
+      "contentSize": 438.2,
+      "sourceAnchor": {
+        "x": 158,
+        "y": 270
+      },
+      "targetAnchor": {
+        "x": 248.5,
+        "y": 415
+      }
+    }
+  },
+  "animations": {
+    "peek": {
+      "spritesheet": "custom/spritesheets/peek_grid.png",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "pixelRatio": 2,
+      "frames": 16,
+      "columns": 4,
+      "rows": 4,
+      "fps": 11.347517730496454,
+      "frameDurationsMs": [
+        100,
+        80,
+        80,
+        80,
+        90,
+        100,
+        100,
+        90,
+        100,
+        90,
+        80,
+        80,
+        80,
+        80,
+        80,
+        100
+      ],
+      "durationMs": 1410,
+      "loop": false,
+      "kind": "reaction",
+      "sourceFrameIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "alphaBounds": [
+        {
+          "x": 75,
+          "y": 97,
+          "width": 391,
+          "height": 327
+        },
+        {
+          "x": 76,
+          "y": 26,
+          "width": 365,
+          "height": 398
+        },
+        {
+          "x": 78,
+          "y": 56,
+          "width": 382,
+          "height": 368
+        },
+        {
+          "x": 75,
+          "y": 20,
+          "width": 355,
+          "height": 404
+        },
+        {
+          "x": 75,
+          "y": 20,
+          "width": 382,
+          "height": 400
+        },
+        {
+          "x": 75,
+          "y": 30,
+          "width": 389,
+          "height": 394
+        },
+        {
+          "x": 74,
+          "y": 18,
+          "width": 341,
+          "height": 402
+        },
+        {
+          "x": 78,
+          "y": 3,
+          "width": 352,
+          "height": 421
+        },
+        {
+          "x": 73,
+          "y": 6,
+          "width": 346,
+          "height": 418
+        },
+        {
+          "x": 70,
+          "y": 0,
+          "width": 357,
+          "height": 423
+        },
+        {
+          "x": 63,
+          "y": 3,
+          "width": 379,
+          "height": 421
+        },
+        {
+          "x": 34,
+          "y": 0,
+          "width": 396,
+          "height": 417
+        },
+        {
+          "x": 74,
+          "y": 16,
+          "width": 369,
+          "height": 408
+        },
+        {
+          "x": 78,
+          "y": 7,
+          "width": 391,
+          "height": 416
+        },
+        {
+          "x": 70,
+          "y": 0,
+          "width": 396,
+          "height": 423
+        },
+        {
+          "x": 37,
+          "y": 7,
+          "width": 397,
+          "height": 416
+        }
+      ],
+      "frameHashes": [
+        "54a4b6fc",
+        "ff7234af",
+        "5ffaa9fd",
+        "815d5eef",
+        "3949ae7a",
+        "92c76bff",
+        "448c1f24",
+        "e44ca33a",
+        "2aada906",
+        "9c19864f",
+        "ec9350fc",
+        "b190a2f8",
+        "798af453",
+        "d9aeb7cc",
+        "adf6a1f1",
+        "4d35ac3a"
+      ],
+      "preparedSha256": "244ac215beb4e27e9db9379c12203a11404363a138002067ad032eff10ff9b84",
+      "label": "Peekaboo",
+      "description": "Billy raises both paws over his eyes, peeks out, and lowers them."
+    },
+    "boop": {
+      "spritesheet": "custom/spritesheets/boop_grid.png",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "pixelRatio": 2,
+      "frames": 16,
+      "columns": 4,
+      "rows": 4,
+      "fps": 11.510791366906476,
+      "frameDurationsMs": [
+        100,
+        80,
+        80,
+        80,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        80,
+        80,
+        80,
+        80,
+        100
+      ],
+      "durationMs": 1390,
+      "loop": false,
+      "kind": "reaction",
+      "sourceFrameIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "alphaBounds": [
+        {
+          "x": 74,
+          "y": 97,
+          "width": 395,
+          "height": 354
+        },
+        {
+          "x": 34,
+          "y": 97,
+          "width": 435,
+          "height": 368
+        },
+        {
+          "x": 48,
+          "y": 100,
+          "width": 419,
+          "height": 361
+        },
+        {
+          "x": 41,
+          "y": 60,
+          "width": 416,
+          "height": 405
+        },
+        {
+          "x": 74,
+          "y": 30,
+          "width": 385,
+          "height": 435
+        },
+        {
+          "x": 66,
+          "y": 30,
+          "width": 403,
+          "height": 435
+        },
+        {
+          "x": 43,
+          "y": 30,
+          "width": 426,
+          "height": 435
+        },
+        {
+          "x": 36,
+          "y": 30,
+          "width": 407,
+          "height": 435
+        },
+        {
+          "x": 77,
+          "y": 30,
+          "width": 392,
+          "height": 435
+        },
+        {
+          "x": 65,
+          "y": 30,
+          "width": 401,
+          "height": 413
+        },
+        {
+          "x": 42,
+          "y": 30,
+          "width": 427,
+          "height": 435
+        },
+        {
+          "x": 53,
+          "y": 30,
+          "width": 384,
+          "height": 435
+        },
+        {
+          "x": 73,
+          "y": 30,
+          "width": 394,
+          "height": 422
+        },
+        {
+          "x": 47,
+          "y": 30,
+          "width": 422,
+          "height": 419
+        },
+        {
+          "x": 71,
+          "y": 33,
+          "width": 398,
+          "height": 421
+        },
+        {
+          "x": 34,
+          "y": 30,
+          "width": 405,
+          "height": 422
+        }
+      ],
+      "frameHashes": [
+        "118f970c",
+        "ff912532",
+        "011600e0",
+        "1e9dcc14",
+        "c5628969",
+        "ed02f40f",
+        "79533a6b",
+        "29951959",
+        "37f329dc",
+        "833a79ab",
+        "cbd2c8c2",
+        "974e6435",
+        "7b2ae02d",
+        "381baac7",
+        "dc32b0cc",
+        "fba21578"
+      ],
+      "preparedSha256": "55b8e6c9e64af528f27c79f6ae5f52f20b79a62ab87c3e06b049011763f291c4",
+      "label": "Paw wave",
+      "description": "Billy lifts one paw, waves hello, and returns to his original standing pose."
+    },
+    "nuzzle": {
+      "spritesheet": "custom/spritesheets/nuzzle_grid.png",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "pixelRatio": 2,
+      "frames": 16,
+      "columns": 4,
+      "rows": 4,
+      "fps": 11.347517730496454,
+      "frameDurationsMs": [
+        100,
+        80,
+        80,
+        80,
+        100,
+        100,
+        90,
+        90,
+        90,
+        90,
+        90,
+        80,
+        80,
+        80,
+        80,
+        100
+      ],
+      "durationMs": 1410,
+      "loop": false,
+      "kind": "reaction",
+      "sourceFrameIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "alphaBounds": [
+        {
+          "x": 74,
+          "y": 100,
+          "width": 387,
+          "height": 321
+        },
+        {
+          "x": 51,
+          "y": 98,
+          "width": 391,
+          "height": 351
+        },
+        {
+          "x": 40,
+          "y": 98,
+          "width": 395,
+          "height": 350
+        },
+        {
+          "x": 71,
+          "y": 100,
+          "width": 357,
+          "height": 321
+        },
+        {
+          "x": 76,
+          "y": 29,
+          "width": 390,
+          "height": 399
+        },
+        {
+          "x": 45,
+          "y": 52,
+          "width": 383,
+          "height": 404
+        },
+        {
+          "x": 70,
+          "y": 46,
+          "width": 396,
+          "height": 412
+        },
+        {
+          "x": 37,
+          "y": 29,
+          "width": 400,
+          "height": 425
+        },
+        {
+          "x": 78,
+          "y": 42,
+          "width": 374,
+          "height": 416
+        },
+        {
+          "x": 54,
+          "y": 29,
+          "width": 376,
+          "height": 429
+        },
+        {
+          "x": 72,
+          "y": 31,
+          "width": 356,
+          "height": 427
+        },
+        {
+          "x": 37,
+          "y": 29,
+          "width": 393,
+          "height": 416
+        },
+        {
+          "x": 74,
+          "y": 29,
+          "width": 365,
+          "height": 401
+        },
+        {
+          "x": 37,
+          "y": 29,
+          "width": 396,
+          "height": 398
+        },
+        {
+          "x": 64,
+          "y": 29,
+          "width": 402,
+          "height": 409
+        },
+        {
+          "x": 40,
+          "y": 29,
+          "width": 392,
+          "height": 406
+        }
+      ],
+      "frameHashes": [
+        "0d363686",
+        "ffff83f8",
+        "fac83bb1",
+        "ffccac1c",
+        "b60aa705",
+        "7e7c0944",
+        "753dae20",
+        "dceaa1fb",
+        "68812413",
+        "04bf52ba",
+        "56d1edef",
+        "476eecec",
+        "8679e351",
+        "a997c2e3",
+        "76f91d75",
+        "7b60a26b"
+      ],
+      "preparedSha256": "86c2f257acfd2ab2f2808a4b6ddc7b14bfa8140bea19145aef095b1e5162c60d",
+      "label": "Cheek rub",
+      "description": "Billy rubs his cheek with one paw and gives a small wink."
+    },
+    "scoot": {
+      "spritesheet": "custom/spritesheets/scoot_grid.png",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "pixelRatio": 2,
+      "frames": 15,
+      "columns": 4,
+      "rows": 4,
+      "fps": 11.363636363636363,
+      "frameDurationsMs": [
+        90,
+        75,
+        75,
+        95,
+        75,
+        85,
+        90,
+        95,
+        85,
+        85,
+        85,
+        110,
+        90,
+        85,
+        100
+      ],
+      "durationMs": 1320,
+      "loop": false,
+      "kind": "reaction",
+      "sourceFrameIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15
+      ],
+      "alphaBounds": [
+        {
+          "x": 86,
+          "y": 92,
+          "width": 361,
+          "height": 351
+        },
+        {
+          "x": 33,
+          "y": 92,
+          "width": 407,
+          "height": 351
+        },
+        {
+          "x": 37,
+          "y": 58,
+          "width": 421,
+          "height": 385
+        },
+        {
+          "x": 28,
+          "y": 80,
+          "width": 393,
+          "height": 363
+        },
+        {
+          "x": 27,
+          "y": 38,
+          "width": 439,
+          "height": 401
+        },
+        {
+          "x": 27,
+          "y": 38,
+          "width": 439,
+          "height": 390
+        },
+        {
+          "x": 27,
+          "y": 37,
+          "width": 429,
+          "height": 396
+        },
+        {
+          "x": 27,
+          "y": 44,
+          "width": 413,
+          "height": 395
+        },
+        {
+          "x": 59,
+          "y": 37,
+          "width": 385,
+          "height": 406
+        },
+        {
+          "x": 47,
+          "y": 48,
+          "width": 416,
+          "height": 380
+        },
+        {
+          "x": 43,
+          "y": 59,
+          "width": 413,
+          "height": 371
+        },
+        {
+          "x": 39,
+          "y": 57,
+          "width": 396,
+          "height": 386
+        },
+        {
+          "x": 27,
+          "y": 55,
+          "width": 402,
+          "height": 388
+        },
+        {
+          "x": 40,
+          "y": 37,
+          "width": 426,
+          "height": 406
+        },
+        {
+          "x": 27,
+          "y": 40,
+          "width": 397,
+          "height": 403
+        }
+      ],
+      "frameHashes": [
+        "490f1936",
+        "004da96d",
+        "d982d01c",
+        "12bc837c",
+        "705553b0",
+        "16f21156",
+        "66564afb",
+        "3d596c15",
+        "4f374c36",
+        "05dfe895",
+        "581d134f",
+        "9ec79af2",
+        "afa7bd9b",
+        "a555c530",
+        "794f878a"
+      ],
+      "preparedSha256": "c2d3cbcc0c18743dd011f1c804e6c4485af051cc13a6e9b911fd9746de867edd",
+      "label": "Playful pounce",
+      "description": "Billy crouches, makes a small forward pounce, lands, and stands back up."
+    }
+  }
+}

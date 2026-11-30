@@ -5,7 +5,7 @@ import {
   type OverlaySize,
   type PetWindowLayoutContext
 } from '../../shared/overlayPlacement';
-import type { PetStageMetrics } from '../../shared/petStage';
+import { MAX_PET_OVERLAY_WIDTH, type PetStageMetrics } from '../../shared/petStage';
 
 type OverlayStackProps = {
   children: ReactNode;
@@ -40,6 +40,9 @@ export function OverlayStack({
   const style = {
     left: placement ? `${placement.x}px` : 0,
     top: placement ? `${placement.y}px` : 0,
+    maxWidth: placement ? Math.min(MAX_PET_OVERLAY_WIDTH, placement.maxWidth) : MAX_PET_OVERLAY_WIDTH,
+    maxHeight: placement?.maxHeight,
+    overflowY: placement && stackSize && stackSize.height > placement.maxHeight ? 'auto' : 'visible',
     visibility: placement ? undefined : 'hidden'
   } satisfies CSSProperties;
 
@@ -54,10 +57,10 @@ export function OverlayStack({
       }
 
       const bounds = stackRef.current.getBoundingClientRect();
-      setStackSize({
-        width: Math.ceil(bounds.width),
-        height: Math.ceil(bounds.height)
-      });
+      const width = Math.ceil(bounds.width);
+      // Keep natural content height after maxHeight caps the viewport, avoiding a resize/scroll oscillation.
+      const height = Math.ceil(Math.max(bounds.height, stackRef.current.scrollHeight));
+      setStackSize((current) => current?.width === width && current.height === height ? current : { width, height });
     };
     const resizeObserver = new ResizeObserver(updateSize);
 
@@ -65,7 +68,7 @@ export function OverlayStack({
     resizeObserver.observe(stackRef.current);
 
     return () => resizeObserver.disconnect();
-  }, [children]);
+  }, [isVisible]);
 
   if (!isVisible) {
     return null;
@@ -75,6 +78,7 @@ export function OverlayStack({
     <div
       ref={stackRef}
       className="pet-overlay-stack"
+      data-pet-interactive
       data-placement={placement?.placement ?? preferredPlacement}
       style={style}
     >

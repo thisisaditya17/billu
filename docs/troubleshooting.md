@@ -44,12 +44,12 @@ This is expected if the reminder was not dismissed. Billu keeps a reminder visib
 
 ## Billu seems stuck or invisible
 
-- Billu may have been hidden with Hide for 1 hour from the context menu.
+- Billu may have been hidden with Hide for an Hour from the context menu.
 - Wait for the hide period to end, or quit and reopen Billu.
 - If Billu was dragged off-screen, quit and reopen after changing display layout.
 
 ## How to quit Billu
 
-Right-click Billu and choose Quit.
+Right-click Billu and choose Quit Billu.
 
 If Billu is hidden or unreachable, use Activity Monitor to quit Billu, then reopen it from `Applications`.

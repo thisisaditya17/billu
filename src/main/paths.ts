@@ -1,6 +1,7 @@
 import { app } from 'electron';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import type { PetId } from '../shared/petTypes.js';
 
 const DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL ?? 'http://127.0.0.1:5173';
 
@@ -17,12 +18,13 @@ export function getRendererUrl(route = ''): string {
   return `${pathToFileURL(htmlPath).toString()}${route}`;
 }
 
-export function getSpritePackPath(): string {
+export function getSpritePackPath(petId: PetId = 'billu'): string {
+  const directory = petId === 'billy' ? 'billy_sprite_pack' : 'billu_sprite_pack';
   if (app.isPackaged) {
-    return path.join(process.resourcesPath, 'assets/billu_sprite_pack');
+    return path.join(process.resourcesPath, 'assets', directory);
   }
 
-  return path.join(app.getAppPath(), 'assets/billu_sprite_pack');
+  return path.join(app.getAppPath(), 'assets', directory);
 }
 
 export function getSoundsPath(): string {

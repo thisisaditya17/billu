@@ -1,6 +1,6 @@
 {
   "name": "billu",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "A delightful desktop companion for macOS.",
   "author": "Billu",
   "private": true,
@@ -14,7 +14,12 @@
     "build:main": "tsc -p tsconfig.main.json",
     "dist": "npm run build && electron-builder --config electron-builder.yml --mac dmg --x64 --arm64",
     "typecheck": "tsc -p tsconfig.renderer.json --noEmit && tsc -p tsconfig.main.json --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:desktop": "npm run build && node --import tsx scripts/run-desktop-smoke.ts",
+    "test:stability": "npm run build && node --import tsx scripts/run-desktop-smoke.ts scripts/stability-qa.ts",
+    "test:restart": "npm run build && node --import tsx scripts/run-restart-qa.ts",
+    "release": "node --import tsx scripts/release.ts"
   },
   "dependencies": {
     "electron-store": "^11.0.2",
@@ -29,8 +34,10 @@
     "concurrently": "^10.0.3",
     "electron": "^43.0.0",
     "electron-builder": "^26.15.3",
+    "esbuild": "^0.28.2",
     "eslint": "^10.6.0",
     "globals": "^17.7.0",
+    "tsx": "^4.23.13",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.62.1",
     "vite": "^8.1.3",
